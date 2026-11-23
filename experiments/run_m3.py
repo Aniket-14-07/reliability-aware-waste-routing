@@ -29,8 +29,8 @@ import pandas as pd
 from src.instance import ward_subset
 from src.ortools_solver import solve_model_a
 from src.real_instance import build
-from src.slots import (Uncertainty, make_days, score, score_dynamic, simulate_slots,
-                       slots_median, slots_nominal)
+from src.slots import (Uncertainty, make_days, promise_shift, score, score_dynamic, simulate_slots,
+                       slots_mean_timetable, slots_median, slots_nominal, slots_quantile)
 from src.traffic import TEST_SEED, TRAIN_SEED
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -88,12 +88,17 @@ def run_models(sub, plan, unc, W, tag):
     tr = make_days(sub, N_TRAIN, TRAIN_SEED, unc)
     te = make_days(sub, N_TEST, TEST_SEED, unc)
     aA, aB = slots_nominal(sub, plan, W), slots_median(sub, plan, W, tr)
-    res = {"A": score(sub, plan, aA, W, te), "B": score(sub, plan, aB, W, te),
+    aAp, aBq = slots_mean_timetable(sub, plan, W, unc), slots_quantile(sub, plan, W, tr, 0.9)
+    res = {"A": score(sub, plan, aA, W, te), "A+": score(sub, plan, aAp, W, te),
+           "B": score(sub, plan, aB, W, te), "Bq90": score(sub, plan, aBq, W, te),
            "C": score_dynamic(sub, plan, aB, W, te, tr)}
+    slots_of = {"A": aA, "A+": aAp, "B": aB, "Bq90": aBq, "C": aB}
     w = sub.meta["ward"]
-    rows = [summarise(sub, plan, r, m, tag) for m, r in res.items()]
+    rows = [{**summarise(sub, plan, r, m, tag),
+             "promise_shift_min": round(promise_shift(sub, plan, slots_of[m], W, tr), 1)}
+            for m, r in res.items()]
     # paired differences on the same TEST days (common random numbers)
-    for a, b in [("A", "B"), ("B", "C")]:
+    for a, b in [("A", "B"), ("A+", "B"), ("B", "C"), ("B", "Bq90")]:
         d = res[b]["R_day"][w] - res[a]["R_day"][w]
         rows.append({**tag, "ward": w, "model": f"{b}-{a} (paired)",
                      "R": round(float(d.mean()), 4), "R_ci95": round(1.96 * d.std(ddof=1) / math.sqrt(len(d)), 4)})
@@ -172,17 +177,20 @@ def main():
     sd = pd.DataFrame(sens)
     sd["depot"] = depot_tag
     sd.to_csv(f"{OUT_T}/m3_sensitivity.csv", index=False)
-    piv = sd[sd.model.isin(["A", "B", "C"])].pivot_table(index=["scenario", "ward"], columns="model", values="R")
+    piv = sd[sd.model.isin(["A", "A+", "B", "Bq90", "C"])].pivot_table(index=["scenario", "ward"], columns="model", values="R")
     print(piv.round(3).to_string())
 
     # ---- figure: reliability by position in route -------------------------------------------
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
     colors = {"A": "#c0392b", "B": "#2a6fdb", "C": "#1e8449"}
-    names = {"A": "A  deterministic timetable", "B": "B  simulation-based slots", "C": "C  B + update at 08:00"}
+    names = {"A": "A  deterministic timetable", "A+": "A+ expected-value timetable",
+             "B": "B  Monte Carlo median slots", "Bq90": "Bq90 equal-reliability slots",
+             "C": "C  B + update at 08:00"}
+    colors.update({"A+": "#e59866", "Bq90": "#8e44ad"})
     for ax, w in zip(axes, inst.wards):
         sub, plan = routes[w]
         pos = {j: k for r in plan for k, j in enumerate(r)}
-        for m in ["A", "B", "C"]:
+        for m in ["A", "A+", "B", "Bq90", "C"]:
             r = base[w][m]
             byk = {}
             for j, p in zip(r["stops"], r["p"]):

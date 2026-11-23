@@ -14,6 +14,7 @@ Team: Abel Mathews, Aliya Zuha, Aniket Agarwal. Guide: Dr. Vinay K.
 | M1 | Toy end-to-end: 6 stops, 2 wards, 2 trucks, exact solver, traffic simulator, reliability metrics | **Done** |
 | M2 | OR-Tools Model A, checked against M1 exact answers; real road network for Nagasandra + Dodda Bidarakallu | **Done** (depot = placeholder until facilities.json) |
 | M3 | Published slots under uncertainty: Models A, B, C on the real area + sensitivity | **Done** (depot = placeholder) |
+| M4 | Monte Carlo policy study: 30 synthetic wards calibrated on BBMP microplan + real network; 5 slot policies x 2 workload designs x 3 slot widths | **Done** |
 | M4 | Model C: dynamic re-plan at 08:00 | — |
 | M5 | Experiments, sensitivity, figures | — |
 
@@ -21,10 +22,12 @@ Team: Abel Mathews, Aliya Zuha, Aniket Agarwal. Guide: Dr. Vinay K.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q              # 56 tests should pass (~45 s)
+python -m pytest -q              # 59 tests should pass (~70 s)
 python -m experiments.run_toy    # M1 table -> results/tables/toy_m1.csv
 python -m experiments.run_m2     # M2 (~4 min): solver check, real instance, map, stress test
-python -m experiments.run_m3     # M3 (~12 min): slots, Models A/B/C, sensitivity
+python -m experiments.run_m3     # M3 (~12 min): real wards, 5 slot policies, sensitivity
+python -m experiments.run_mc 30  # M4 (~20 min): Monte Carlo over 30 synthetic wards
+python -m experiments.analyse_mc # M4 tables + figures
 ```
 
 ## M2 results (2026-11-18)
@@ -56,6 +59,27 @@ Findings (all PLACEHOLDER depot; depot sensitivity shows <=0.03 change):
 
 Figure: `results/figures/m3_reliability_by_position.png`. Questions for the guide: `docs/questions_for_guide.md`.
 
+## M4 results (2026-11-23) - Monte Carlo policy study (paper's main evidence)
+
+Working title: *From Timetables to Reliable Collection Slots: A Monte Carlo Policy Analysis of Door-to-Door Waste Collection in Bengaluru* (D20).
+
+30 synthetic wards whose blocks are resampled from BBMP's 2017 microplan for ward 40 (530-2,305 households per vehicle) and whose travel times follow the real road network. 60-min slots, 1,000 test days per ward, paired 95% CIs across wards.
+
+| Policy | On time (balanced) | Neighbourhood gap | Promise later by |
+|---|---|---|---|
+| A  timetable (nothing goes wrong) | 0.607 | 0.249 | -23 min (too early) |
+| A+ expected-value timetable | 0.885 | 0.129 | +1 min |
+| B  Monte Carlo median | 0.876 | 0.141 | 0 |
+| Bq90 equal-reliability slots | 0.905 | **0.048** | +7 min |
+| C  B + 08:00 update | **0.908** | 0.111 | 0 |
+
+- A -> A+ is the big win (+27.8 pts): publish times that include the average late start.
+- Monte Carlo median slots (B) add nothing over A+; Monte Carlo pays off for **equal-reliability slots (Bq90)**, which cut the neighbourhood gap by two-thirds, and stay near 90% even with 30-min slots (others 0.70-0.75).
+- **Balanced workloads** (no vehicle over ~1.05 x average) do not change slot reliability but cut visits after 11:00 from 9.4% to 4.5% and the heaviest load from ~1,808 to ~1,179 households, for +1.4 km per ward.
+- The real two-ward case study shows the same pattern (A+ >= B in 18/18 sensitivity cases).
+
+Tables: `results/tables/mc_summary.csv`, `mc_paired.csv`. Figures: `mc_policy_tradeoff.png`, `mc_slot_width.png`. Paper plan: `docs/paper_outline.md`.
+
 ## How the model works (simple version)
 
 1. **Plan.** Model A picks the shortest routes that are on time with normal traffic. Model B also demands that every ward is on time in at least `rho` of the practice (TRAIN) traffic days.
@@ -76,7 +100,9 @@ src/traffic.py           seeded traffic scenarios (TRAIN seed 1001, TEST seed 20
 src/evaluate.py          simulate a plan, compute p_i, R_w, gap, min_R, minutes late
 src/enumerate_solver.py  exact solver for tiny instances (tries all 2,520 plans)
 src/ortools_solver.py    Model A with OR-Tools (any size), float re-check of every plan
-src/slots.py             slot model, uncertainty, Models A/B/C scoring
+src/slots.py             slot model, uncertainty, slot policies A, A+, B, Bq90, C
+src/synth.py             synthetic wards calibrated on BBMP microplan + real network
+docs/paper_outline.md    paper structure, numbers, figures to use
 src/real_instance.py     real wards + OSM roads -> collection points + travel-time matrix
 data/config/real_area.json  every real-area parameter with its source label
 experiments/run_m2.py    M2 experiment

@@ -1,4 +1,4 @@
-# Questions for Dr. Vinay K — reliability-aware waste collection (Nagasandra + Dodda Bidarakallu)
+# Questions for Dr. Vinay K — and the decisions taken (2026-11-23) — reliability-aware waste collection (Nagasandra + Dodda Bidarakallu)
 
 Prepared 2026-11-20 after milestone M3. Numbers come from `results/tables/m3_*.csv` (2,000 simulated test days).
 
@@ -48,3 +48,14 @@ The A < B < C ordering holds in all 9 sensitivity cases. These vary start delay,
 We recommend keeping these two wards:
 - BBMP's 2017 microplans exist for old ward 40 (Dodda Bidarakallu) and the neighbouring wards 14, 15 and 39, so we can check our setup against BBMP's own auto-tipper blocks.
 - The main findings (slot setting dominates; position-based unfairness) come from how door-to-door collection works, not from these particular wards, so changing wards would not change them.
+
+## Decisions taken (2026-11-23, guide delegated model decisions)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Equity framing | Neighbourhood (microplan block) + route-position equity. Ward-level gap reported as a case-study result. Title changed (D20). |
+| 2 | Routing contributes little | Accepted. Paper is a policy paper on slot publication, with workload balancing as the routing lever (D20, D22). |
+| 3 | Is Model A a strawman? | Added A+ (expected-value timetable) as a fair non-simulation baseline (D22). |
+| 4 | No public variability data | Scenario-based Monte Carlo with sensitivity analysis; guide approved (D24). |
+| 5 | Model C | Kept as slot re-announcement at 08:00 (D24). |
+| 6 | Waiting rule | Kept (D24). |

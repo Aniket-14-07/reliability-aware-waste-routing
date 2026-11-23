@@ -213,3 +213,30 @@ def score_dynamic(inst, plan, slot_start0, W, days, train_days, tau=90.0, notice
     out["late_mean_all"] = float(late.mean())
     out["late_p95_point"] = float(np.percentile(late, 95, axis=0).max())
     return out
+
+
+def slots_mean_timetable(inst, plan, W, unc):
+    """A+ rule: a careful deterministic planner. Uses EXPECTED values (average start delay U/2,
+    average service and travel) instead of 'nothing goes wrong', but no simulation."""
+    days = nominal_days(inst)
+    days["delay"] = np.full_like(days["delay"], unc.start_delay_max / 2)
+    t = simulate_slots(inst, plan, days)[0]
+    return _centre(inst, t, W)
+
+
+def slots_quantile(inst, plan, W, train_days, q=0.9):
+    """B-q rule (equal-reliability slots): slot END at the q-quantile of TRAIN arrival, so every
+    point aims for the same on-time chance q regardless of its position in the route.
+    Cost: slots of late-route points are published later than their median arrival."""
+    t = np.nanquantile(simulate_slots(inst, plan, train_days), q, axis=0)
+    a = np.full(inst.n + 1, -np.inf)
+    for j in inst.stops:
+        a[j] = max(t[j] - W, 0.0)
+    return a
+
+
+def promise_shift(inst, plan, slot_start, W, train_days):
+    """Minutes by which the slot midpoint sits AFTER the median arrival (positive = promise later)."""
+    med = np.nanmedian(simulate_slots(inst, plan, train_days), axis=0)
+    s = np.array(inst.stops)
+    return float(np.mean(slot_start[s] + W / 2 - med[s]))

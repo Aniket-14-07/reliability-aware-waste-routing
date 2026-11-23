@@ -1,0 +1,187 @@
+comparison,design,W,metric,mean_diff,ci95,p_value,n_wards
+A+ - A,balanced,30,R,0.3697,0.0054,1.6e-42,30
+A+ - A,balanced,30,nbhd_gap,-0.0405,0.0097,2.3e-09,30
+A+ - A,balanced,30,min_p,0.3896,0.0066,1.1e-40,30
+A+ - A,balanced,30,promise_shift_min,27.7475,0.0996,2.8e-60,30
+A+ - A,balanced,60,R,0.2781,0.0041,1.4e-42,30
+A+ - A,balanced,60,nbhd_gap,-0.1204,0.0207,1.1e-12,30
+A+ - A,balanced,60,min_p,0.2783,0.0069,6.6e-36,30
+A+ - A,balanced,60,promise_shift_min,24.3077,0.2446,2.7e-47,30
+A+ - A,balanced,90,R,0.1602,0.0022,2.3e-43,30
+A+ - A,balanced,90,nbhd_gap,-0.1231,0.0166,2.7e-15,30
+A+ - A,balanced,90,min_p,0.1927,0.0052,8.4e-35,30
+A+ - A,balanced,90,promise_shift_min,22.3676,0.3247,1.1e-42,30
+A+ - A,status quo,30,R,0.3658,0.0055,3.3e-42,30
+A+ - A,status quo,30,nbhd_gap,-0.0188,0.0095,0.00035,30
+A+ - A,status quo,30,min_p,0.3662,0.0094,1.5e-35,30
+A+ - A,status quo,30,promise_shift_min,27.7042,0.1079,3e-59,30
+A+ - A,status quo,60,R,0.2759,0.005,7.3e-40,30
+A+ - A,status quo,60,nbhd_gap,-0.0223,0.0124,0.00094,30
+A+ - A,status quo,60,min_p,0.2373,0.0111,4.9e-28,30
+A+ - A,status quo,60,promise_shift_min,24.2408,0.2364,1.1e-47,30
+A+ - A,status quo,90,R,0.1582,0.0023,1.6e-42,30
+A+ - A,status quo,90,nbhd_gap,-0.0519,0.0094,3.6e-12,30
+A+ - A,status quo,90,min_p,0.1646,0.0096,2.3e-25,30
+A+ - A,status quo,90,promise_shift_min,22.3356,0.293,5.9e-44,30
+B - A+,balanced,30,R,-0.0105,0.0025,1.8e-09,30
+B - A+,balanced,30,nbhd_gap,0.0308,0.0067,2.3e-10,30
+B - A+,balanced,30,min_p,-0.0457,0.0072,1.1e-13,30
+B - A+,balanced,30,promise_shift_min,-0.957,0.2124,4.1e-10,30
+B - A+,balanced,60,R,-0.0087,0.0015,1.3e-12,30
+B - A+,balanced,60,nbhd_gap,0.0126,0.0056,7.2e-05,30
+B - A+,balanced,60,min_p,-0.0355,0.0057,2e-13,30
+B - A+,balanced,60,promise_shift_min,-0.9549,0.2122,4.2e-10,30
+B - A+,balanced,90,R,-0.0046,0.0007,3.3e-13,30
+B - A+,balanced,90,nbhd_gap,0.0085,0.0035,2.9e-05,30
+B - A+,balanced,90,min_p,-0.0215,0.0055,7.5e-09,30
+B - A+,balanced,90,promise_shift_min,-0.9873,0.1826,6.4e-12,30
+B - A+,status quo,30,R,-0.0103,0.0027,9.6e-09,30
+B - A+,status quo,30,nbhd_gap,0.0352,0.0094,1.9e-08,30
+B - A+,status quo,30,min_p,-0.0415,0.0107,9.5e-09,30
+B - A+,status quo,30,promise_shift_min,-1.0172,0.2538,4.9e-09,30
+B - A+,status quo,60,R,-0.0086,0.0018,8.5e-11,30
+B - A+,status quo,60,nbhd_gap,0.016,0.0052,6e-07,30
+B - A+,status quo,60,min_p,-0.0286,0.0083,8.8e-08,30
+B - A+,status quo,60,promise_shift_min,-1.0158,0.2538,5e-09,30
+B - A+,status quo,90,R,-0.0049,0.0009,1.8e-11,30
+B - A+,status quo,90,nbhd_gap,0.0108,0.0034,4.3e-07,30
+B - A+,status quo,90,min_p,-0.0219,0.0068,3.3e-07,30
+B - A+,status quo,90,promise_shift_min,-1.0478,0.234,4.7e-10,30
+Bq90 - B,balanced,30,R,0.1923,0.0037,3.5e-39,30
+Bq90 - B,balanced,30,nbhd_gap,-0.0608,0.0104,9.6e-13,30
+Bq90 - B,balanced,30,min_p,0.2632,0.0096,4.2e-31,30
+Bq90 - B,balanced,30,promise_shift_min,21.5286,0.8805,1.1e-29,30
+Bq90 - B,balanced,60,R,0.0288,0.0049,9.8e-13,30
+Bq90 - B,balanced,60,nbhd_gap,-0.0935,0.0128,3.7e-15,30
+Bq90 - B,balanced,60,min_p,0.1361,0.0101,2.5e-22,30
+Bq90 - B,balanced,60,promise_shift_min,6.9356,0.8716,4e-16,30
+Bq90 - B,balanced,90,R,-0.0168,0.0034,4.7e-11,30
+Bq90 - B,balanced,90,nbhd_gap,-0.0211,0.0084,1.7e-05,30
+Bq90 - B,balanced,90,min_p,0.0426,0.0096,6.3e-10,30
+Bq90 - B,balanced,90,promise_shift_min,-3.3881,0.7564,4.6e-10,30
+Bq90 - B,status quo,30,R,0.1939,0.0046,1.5e-36,30
+Bq90 - B,status quo,30,nbhd_gap,-0.0592,0.0112,1.1e-11,30
+Bq90 - B,status quo,30,min_p,0.2791,0.0124,1.1e-28,30
+Bq90 - B,status quo,30,promise_shift_min,22.7381,1.1039,1.4e-27,30
+Bq90 - B,status quo,60,R,0.031,0.0056,4.1e-12,30
+Bq90 - B,status quo,60,nbhd_gap,-0.0871,0.0125,1.2e-14,30
+Bq90 - B,status quo,60,min_p,0.1684,0.0146,1.7e-20,30
+Bq90 - B,status quo,60,promise_shift_min,8.1696,1.0923,2e-15,30
+Bq90 - B,status quo,90,R,-0.0135,0.0046,1.6e-06,30
+Bq90 - B,status quo,90,nbhd_gap,-0.0542,0.011,5.1e-11,30
+Bq90 - B,status quo,90,min_p,0.0869,0.0169,2.2e-11,30
+Bq90 - B,status quo,90,promise_shift_min,-2.1703,1.0641,0.00025,30
+C - B,balanced,30,R,0.0485,0.0025,8.4e-27,30
+C - B,balanced,30,nbhd_gap,0.0035,0.013,0.58,30
+C - B,balanced,30,min_p,0.0437,0.0109,4.4e-09,30
+C - B,balanced,30,promise_shift_min,0.0,0.0,,30
+C - B,balanced,60,R,0.0324,0.0017,1.5e-26,30
+C - B,balanced,60,nbhd_gap,-0.0302,0.009,1.5e-07,30
+C - B,balanced,60,min_p,0.0334,0.0084,5.8e-09,30
+C - B,balanced,60,promise_shift_min,0.0,0.0,,30
+C - B,balanced,90,R,0.0202,0.0011,1.8e-26,30
+C - B,balanced,90,nbhd_gap,-0.0234,0.0047,4.7e-11,30
+C - B,balanced,90,min_p,0.0331,0.0058,2e-12,30
+C - B,balanced,90,promise_shift_min,0.0,0.0,,30
+C - B,status quo,30,R,0.0473,0.0032,1.1e-23,30
+C - B,status quo,30,nbhd_gap,0.003,0.0082,0.46,30
+C - B,status quo,30,min_p,0.0402,0.0123,2.5e-07,30
+C - B,status quo,30,promise_shift_min,0.0,0.0,,30
+C - B,status quo,60,R,0.028,0.0023,3.6e-21,30
+C - B,status quo,60,nbhd_gap,-0.0049,0.0079,0.21,30
+C - B,status quo,60,min_p,-0.0061,0.01,0.22,30
+C - B,status quo,60,promise_shift_min,0.0,0.0,,30
+C - B,status quo,90,R,0.0166,0.0015,1.4e-19,30
+C - B,status quo,90,nbhd_gap,-0.0109,0.0061,0.0011,30
+C - B,status quo,90,min_p,-0.002,0.0113,0.72,30
+C - B,status quo,90,promise_shift_min,0.0,0.0,,30
+balanced - status quo,A,30,R,-0.002,0.0025,0.11,30
+balanced - status quo,A,30,nbhd_gap,0.0172,0.0104,0.0021,30
+balanced - status quo,A,30,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A,30,slot_ends_after_11_share,-0.063,0.0157,4.6e-09,30
+balanced - status quo,A,30,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A,30,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,A+,30,R,0.0019,0.0022,0.1,30
+balanced - status quo,A+,30,nbhd_gap,-0.0045,0.0084,0.28,30
+balanced - status quo,A+,30,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A+,30,slot_ends_after_11_share,-0.073,0.0129,2e-12,30
+balanced - status quo,A+,30,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A+,30,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,B,30,R,0.0017,0.0031,0.29,30
+balanced - status quo,B,30,nbhd_gap,-0.0088,0.0106,0.099,30
+balanced - status quo,B,30,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,B,30,slot_ends_after_11_share,-0.0755,0.0139,5.6e-12,30
+balanced - status quo,B,30,km,1.4427,0.8224,0.0012,30
+balanced - status quo,B,30,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,Bq90,30,R,0.0001,0.0015,0.94,30
+balanced - status quo,Bq90,30,nbhd_gap,-0.0104,0.0059,0.0011,30
+balanced - status quo,Bq90,30,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,Bq90,30,slot_ends_after_11_share,-0.0347,0.0181,0.0005,30
+balanced - status quo,Bq90,30,km,1.4427,0.8224,0.0012,30
+balanced - status quo,Bq90,30,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,C,30,R,0.0029,0.0037,0.13,30
+balanced - status quo,C,30,nbhd_gap,-0.0083,0.0139,0.23,30
+balanced - status quo,C,30,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,C,30,slot_ends_after_11_share,-0.0755,0.0139,5.6e-12,30
+balanced - status quo,C,30,km,1.4427,0.8224,0.0012,30
+balanced - status quo,C,30,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,A,60,R,-0.0003,0.0025,0.82,30
+balanced - status quo,A,60,nbhd_gap,0.1052,0.0262,4.7e-09,30
+balanced - status quo,A,60,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A,60,slot_ends_after_11_share,-0.0714,0.0143,4.1e-11,30
+balanced - status quo,A,60,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A,60,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,A+,60,R,0.0019,0.003,0.21,30
+balanced - status quo,A+,60,nbhd_gap,0.0072,0.014,0.3,30
+balanced - status quo,A+,60,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A+,60,slot_ends_after_11_share,-0.0515,0.0127,3.8e-09,30
+balanced - status quo,A+,60,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A+,60,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,B,60,R,0.0018,0.0035,0.32,30
+balanced - status quo,B,60,nbhd_gap,0.0038,0.015,0.61,30
+balanced - status quo,B,60,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,B,60,slot_ends_after_11_share,-0.0548,0.0131,2.1e-09,30
+balanced - status quo,B,60,km,1.4427,0.8224,0.0012,30
+balanced - status quo,B,60,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,Bq90,60,R,-0.0004,0.0016,0.58,30
+balanced - status quo,Bq90,60,nbhd_gap,-0.0026,0.0059,0.38,30
+balanced - status quo,Bq90,60,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,Bq90,60,slot_ends_after_11_share,-0.0347,0.0181,0.0005,30
+balanced - status quo,Bq90,60,km,1.4427,0.8224,0.0012,30
+balanced - status quo,Bq90,60,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,C,60,R,0.0062,0.0041,0.0041,30
+balanced - status quo,C,60,nbhd_gap,-0.0215,0.0184,0.024,30
+balanced - status quo,C,60,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,C,60,slot_ends_after_11_share,-0.0548,0.0131,2.1e-09,30
+balanced - status quo,C,60,km,1.4427,0.8224,0.0012,30
+balanced - status quo,C,60,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,A,90,R,0.0012,0.0038,0.51,30
+balanced - status quo,A,90,nbhd_gap,0.0586,0.0195,1e-06,30
+balanced - status quo,A,90,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A,90,slot_ends_after_11_share,-0.073,0.0129,2e-12,30
+balanced - status quo,A,90,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A,90,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,A+,90,R,0.0032,0.0026,0.019,30
+balanced - status quo,A+,90,nbhd_gap,-0.0127,0.0115,0.033,30
+balanced - status quo,A+,90,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,A+,90,slot_ends_after_11_share,-0.041,0.0173,3.9e-05,30
+balanced - status quo,A+,90,km,1.4427,0.8224,0.0012,30
+balanced - status quo,A+,90,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,B,90,R,0.0036,0.003,0.02,30
+balanced - status quo,B,90,nbhd_gap,-0.015,0.0126,0.022,30
+balanced - status quo,B,90,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,B,90,slot_ends_after_11_share,-0.0415,0.0165,1.7e-05,30
+balanced - status quo,B,90,km,1.4427,0.8224,0.0012,30
+balanced - status quo,B,90,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,Bq90,90,R,0.0002,0.002,0.8,30
+balanced - status quo,Bq90,90,nbhd_gap,0.0182,0.0077,4e-05,30
+balanced - status quo,Bq90,90,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,Bq90,90,slot_ends_after_11_share,-0.0347,0.0181,0.0005,30
+balanced - status quo,Bq90,90,km,1.4427,0.8224,0.0012,30
+balanced - status quo,Bq90,90,max_load_hh,-629.4333,111.4403,2.3e-12,30
+balanced - status quo,C,90,R,0.0072,0.0033,9.8e-05,30
+balanced - status quo,C,90,nbhd_gap,-0.0275,0.0164,0.0018,30
+balanced - status quo,C,90,visits_after_11_share,-0.0496,0.0107,2.1e-10,30
+balanced - status quo,C,90,slot_ends_after_11_share,-0.0415,0.0165,1.7e-05,30
+balanced - status quo,C,90,km,1.4427,0.8224,0.0012,30
+balanced - status quo,C,90,max_load_hh,-629.4333,111.4403,2.3e-12,30
