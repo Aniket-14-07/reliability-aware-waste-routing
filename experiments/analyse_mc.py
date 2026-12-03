@@ -16,15 +16,16 @@ import pandas as pd
 from scipy import stats
 
 IN = "results/tables/mc_per_ward.csv"
-POLICIES = ["A", "A+", "B", "Bq90", "C"]
+POLICIES = ["A", "A+", "B", "Bq90", "C", "Cq90"]
 LABEL = {"A": "A  timetable", "A+": "A+ expected-value timetable", "B": "B  Monte Carlo median",
-         "Bq90": "Bq90 equal-reliability", "C": "C  B + 08:00 update"}
+         "Bq90": "Bq90 equal-reliability", "C": "C  B + 08:00 update",
+         "Cq90": "Cq90  Bq90 + 08:00 update"}
 # validated categorical palette, fixed order (dataviz skill reference palette, slots 1-5)
-COLOR = dict(zip(POLICIES, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]))
-MARKER = dict(zip(POLICIES, ["o", "s", "D", "^", "v"]))      # secondary encoding (not colour alone)
+COLOR = dict(zip(POLICIES, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#7a5bd6"]))
+MARKER = dict(zip(POLICIES, ["o", "s", "D", "^", "v", "P"]))      # secondary encoding (not colour alone)
 METRICS = ["R", "min_p", "p10_p", "nbhd_min_R", "nbhd_gap", "late_mean_min",
            "slot_ends_after_11_share", "promise_shift_min", "visits_after_11_share", "km",
-           "max_load_hh", "load_cv"]
+           "max_load_hh", "load_cv", "updates_per_day"]
 
 
 def ci(x):
@@ -47,7 +48,7 @@ def main():
     key = ["ward_seed", "design", "W"]
     piv = d.pivot_table(index=key, columns="policy", values=["R", "nbhd_gap", "min_p", "promise_shift_min"])
     rows = []
-    for (a, b) in [("A", "A+"), ("A+", "B"), ("B", "Bq90"), ("B", "C")]:
+    for (a, b) in [("A", "A+"), ("A+", "B"), ("B", "Bq90"), ("B", "C"), ("Bq90", "Cq90"), ("A+", "Cq90")]:
         for (des, W), sub in piv.groupby(level=["design", "W"]):
             for m in ["R", "nbhd_gap", "min_p", "promise_shift_min"]:
                 diff = sub[(m, b)] - sub[(m, a)]
@@ -84,7 +85,7 @@ def main():
             ax.spines[sp].set_visible(False)
     axes[0].set_ylabel("share of visits on time (by slot end)", color="#52514e")
     axes[0].legend(fontsize=8, loc="lower left", frameon=False)
-    fig.suptitle(f"Five slot policies across {n} synthetic wards (60-min slots; mean, 95% CI). "
+    fig.suptitle(f"Six slot policies across {n} synthetic wards (60-min slots; mean, 95% CI). "
                  "Up and left is better.", fontsize=10)
     plt.tight_layout()
     fig.savefig("results/figures/mc_policy_tradeoff.png", dpi=170)

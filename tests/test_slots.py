@@ -4,7 +4,7 @@ import numpy as np
 from src.enumerate_solver import solve
 from src.instance import load_toy
 from src.slots import (Uncertainty, make_days, nominal_days, score, score_dynamic, simulate_slots,
-                       slots_median, slots_nominal)
+                       slots_median, slots_nominal, slots_quantile)
 from src.traffic import TEST_SEED, TRAIN_SEED
 
 TOY = load_toy("data/synthetic/toy_instance.json")
@@ -48,3 +48,20 @@ def test_dynamic_without_uncertainty_changes_nothing():
     days = make_days(TOY, 30, TEST_SEED, NO_UNC)
     a = slots_median(TOY, PLAN, 30, days)
     assert score_dynamic(TOY, PLAN, a, 30, days, days)["min_R"] == 1.0
+
+
+def test_dynamic_quantile_without_uncertainty_changes_nothing():
+    days = make_days(TOY, 30, TEST_SEED, NO_UNC)
+    a = slots_quantile(TOY, PLAN, 30, days, 0.9)
+    assert score_dynamic(TOY, PLAN, a, 30, days, days, q=0.9)["min_R"] == 1.0
+
+
+def test_dynamic_quantile_is_at_least_as_reliable_as_median_update():
+    """Re-announcing at the 90th percentile promises later than the median update, so it should
+    keep at least as many promises (same days, same information)."""
+    unc = Uncertainty()
+    tr = make_days(TOY, 300, TRAIN_SEED, unc)
+    te = make_days(TOY, 500, TEST_SEED, unc)
+    med = score_dynamic(TOY, PLAN, slots_median(TOY, PLAN, 30, tr), 30, te, tr)
+    q90 = score_dynamic(TOY, PLAN, slots_quantile(TOY, PLAN, 30, tr, 0.9), 30, te, tr, q=0.9)
+    assert q90["p"].mean() >= med["p"].mean() - 1e-9

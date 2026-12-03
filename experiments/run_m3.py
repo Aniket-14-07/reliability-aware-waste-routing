@@ -29,7 +29,7 @@ import pandas as pd
 from src.instance import ward_subset
 from src.ortools_solver import solve_model_a
 from src.real_instance import build
-from src.slots import (Uncertainty, make_days, promise_shift, score, score_dynamic, simulate_slots,
+from src.slots import (Uncertainty, make_days, promise_shift, promise_shift_dynamic, score, score_dynamic, simulate_slots,
                        slots_mean_timetable, slots_median, slots_nominal, slots_quantile)
 from src.traffic import TEST_SEED, TRAIN_SEED
 
@@ -38,6 +38,7 @@ OUT_T, OUT_F = "results/tables", "results/figures"
 CFG = json.load(open("data/config/real_area.json"))
 N_TRAIN, N_TEST = CFG["n_train_days"]["value"], CFG["n_test_days"]["value"]
 W0 = CFG["slot_width_min"]["value"]
+SPAN = 300          # OR-Tools global-span cost (m per min of longest route): 'balanced' routes
 U0 = Uncertainty(**CFG["uncertainty"]["value"])
 
 
@@ -91,14 +92,16 @@ def run_models(sub, plan, unc, W, tag):
     aAp, aBq = slots_mean_timetable(sub, plan, W, unc), slots_quantile(sub, plan, W, tr, 0.9)
     res = {"A": score(sub, plan, aA, W, te), "A+": score(sub, plan, aAp, W, te),
            "B": score(sub, plan, aB, W, te), "Bq90": score(sub, plan, aBq, W, te),
-           "C": score_dynamic(sub, plan, aB, W, te, tr)}
-    slots_of = {"A": aA, "A+": aAp, "B": aB, "Bq90": aBq, "C": aB}
+           "C": score_dynamic(sub, plan, aB, W, te, tr),
+           "Cq90": score_dynamic(sub, plan, aBq, W, te, tr, q=0.9)}      # D27 Model C
+    slots_of = {"A": aA, "A+": aAp, "B": aB, "Bq90": aBq, "C": aB, "Cq90": aBq}
     w = sub.meta["ward"]
     rows = [{**summarise(sub, plan, r, m, tag),
-             "promise_shift_min": round(promise_shift(sub, plan, slots_of[m], W, tr), 1)}
+             "promise_shift_min": round(promise_shift_dynamic(sub, plan, r, W, tr) if "slot_days" in r
+                                        else promise_shift(sub, plan, slots_of[m], W, tr), 1)}
             for m, r in res.items()]
     # paired differences on the same TEST days (common random numbers)
-    for a, b in [("A", "B"), ("A+", "B"), ("B", "C"), ("B", "Bq90")]:
+    for a, b in [("A", "B"), ("A+", "B"), ("B", "C"), ("B", "Bq90"), ("Bq90", "Cq90"), ("A", "Cq90")]:
         d = res[b]["R_day"][w] - res[a]["R_day"][w]
         rows.append({**tag, "ward": w, "model": f"{b}-{a} (paired)",
                      "R": round(float(d.mean()), 4), "R_ci95": round(1.96 * d.std(ddof=1) / math.sqrt(len(d)), 4)})
@@ -123,7 +126,7 @@ def main():
     print(f"Real area: {inst.meta['total_households']} households, depot = {depot_tag}")
     cap0 = CFG["vehicle_capacity_households"]["value"]
 
-    base, routes, all_rows = {}, {}, []
+    base, base_bal, balanced, routes, all_rows = {}, {}, {}, {}, []
     fleet_rows = []
     for w in inst.wards:
         sub, (plan, info), extra = ward_instance(inst, w, cap0)
@@ -131,17 +134,18 @@ def main():
         fleet_rows.append({"ward": w, "households": sub.meta["households"], "norm_fleet": sub.n_vehicles - extra,
                            "fleet_used_for_feasibility": sub.n_vehicles, "trucks_in_plan": info["trucks_used"],
                            "distance_km": round(info["distance_km"], 2), "depot": depot_tag})
-        rows, res = run_models(sub, plan, U0, W0, {"scenario": "base"})
+        rows, res = run_models(sub, plan, U0, W0, {"scenario": "base", "routes": "distance-first"})
         base[w] = res
-        all_rows += rows
-        # routing ablation: makespan-balanced routes, slots by rule B
-        bal = best_routes(sub, time_limit=20, span=300)
-        if bal:
-            tr = make_days(sub, N_TRAIN, TRAIN_SEED, U0); te = make_days(sub, N_TEST, TEST_SEED, U0)
-            rb = score(sub, bal[0], slots_median(sub, bal[0], W0, tr), W0, te)
-            all_rows.append({**summarise(sub, bal[0], rb, "B on balanced routes", {"scenario": "base"}),
-                             "distance_km": round(bal[1]["distance_km"], 2)})
-        print(f"  {w}: fleet {sub.n_vehicles} (norm +{extra}), {info['distance_km']:.1f} km")
+        all_rows += [{**r, "distance_km": round(info["distance_km"], 2)} for r in rows]
+        # reliability-aware routing (D27 Models B, C): makespan-balanced routes, same fleet
+        bal = best_routes(sub, time_limit=20, span=SPAN)
+        balanced[w] = bal[0]
+        rows, res = run_models(sub, bal[0], U0, W0, {"scenario": "base", "routes": "balanced"})
+        base_bal[w] = res
+        all_rows += [{**r, "distance_km": round(bal[1]["distance_km"], 2)} for r in rows]
+        fleet_rows[-1]["balanced_distance_km"] = round(bal[1]["distance_km"], 2)
+        print(f"  {w}: fleet {sub.n_vehicles} (norm +{extra}), {info['distance_km']:.1f} km "
+              f"(balanced {bal[1]['distance_km']:.1f} km)")
     pd.DataFrame(fleet_rows).to_csv(f"{OUT_T}/m3_fleet.csv", index=False)
     df = pd.DataFrame(all_rows)
     df["depot"] = depot_tag
@@ -161,8 +165,10 @@ def main():
     for name, c in cases:
         for w in inst.wards:
             sub, plan = routes[w]
+            bplan = balanced[w]
             if "cap" in c:
                 sub, (plan, _), _ = ward_instance(inst, w, c["cap"])
+                bplan = None
             if c.get("depot") == "far":
                 k = int(np.argmax(sub.base_min[0, 1:])) + 1
                 sub = with_depot_at(sub, k)
@@ -171,26 +177,43 @@ def main():
                     sub.n_vehicles += 1
                     sol = best_routes(sub, time_limit=30)
                 plan = sol[0]
-            rows, _ = run_models(sub, plan, c.get("unc", U0), c.get("W", W0), {"scenario": name})
-            sens += rows
+                bplan = None
+            if bplan is None:
+                bplan = best_routes(sub, time_limit=20, span=SPAN)[0]
+            for rname, pl in [("distance-first", plan), ("balanced", bplan)]:
+                rows, _ = run_models(sub, pl, c.get("unc", U0), c.get("W", W0),
+                                     {"scenario": name, "routes": rname})
+                sens += rows
         print(f"  sensitivity done: {name}")
     sd = pd.DataFrame(sens)
     sd["depot"] = depot_tag
     sd.to_csv(f"{OUT_T}/m3_sensitivity.csv", index=False)
-    piv = sd[sd.model.isin(["A", "A+", "B", "Bq90", "C"])].pivot_table(index=["scenario", "ward"], columns="model", values="R")
+    piv = sd[sd.model.isin(["A", "A+", "B", "Bq90", "C", "Cq90"])].pivot_table(
+        index=["scenario", "ward", "routes"], columns="model", values="R")
     print(piv.round(3).to_string())
+
+    # per-point reliability with route position, both route designs (used by results/paper figures)
+    prow = []
+    for w in inst.wards:
+        for rname, plan_w, res_w in [("distance-first", routes[w][1], base[w]), ("balanced", balanced[w], base_bal[w])]:
+            pos = {j: (v, k) for v, r in enumerate(plan_w) for k, j in enumerate(r)}
+            for m, r in res_w.items():
+                for j, p in zip(r["stops"], r["p"]):
+                    prow.append({"ward": w, "routes": rname, "model": m, "point": int(j),
+                                 "vehicle": pos[j][0], "position": pos[j][1] + 1, "p_on_time": round(float(p), 4)})
+    pd.DataFrame(prow).to_csv(f"{OUT_T}/m3_point_reliability.csv", index=False)
 
     # ---- figure: reliability by position in route -------------------------------------------
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
     colors = {"A": "#c0392b", "B": "#2a6fdb", "C": "#1e8449"}
     names = {"A": "A  deterministic timetable", "A+": "A+ expected-value timetable",
              "B": "B  Monte Carlo median slots", "Bq90": "Bq90 equal-reliability slots",
-             "C": "C  B + update at 08:00"}
-    colors.update({"A+": "#e59866", "Bq90": "#8e44ad"})
+             "C": "C  B + update at 08:00", "Cq90": "Cq90  Bq90 + update at 08:00"}
+    colors.update({"A+": "#e59866", "Bq90": "#8e44ad", "Cq90": "#117a65"})
     for ax, w in zip(axes, inst.wards):
         sub, plan = routes[w]
         pos = {j: k for r in plan for k, j in enumerate(r)}
-        for m in ["A", "A+", "B", "Bq90", "C"]:
+        for m in ["A", "A+", "B", "Bq90", "C", "Cq90"]:
             r = base[w][m]
             byk = {}
             for j, p in zip(r["stops"], r["p"]):

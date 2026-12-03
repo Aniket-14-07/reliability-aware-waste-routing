@@ -7,7 +7,8 @@ see src/synth.py) and each combination of
                       A+ expected-value timetable (average delays, no simulation)
                       B  Monte Carlo median slots
                       Bq equal-reliability slots (slot end = 90th percentile of TRAIN arrival)
-                      C  B + one re-announcement at 08:00
+                      C  B + one re-announcement at 08:00 (median)
+                      Cq90 Bq90 + one re-announcement at 08:00 (90th percentile) - D27 Model C
     slot width W    : 30, 60, 90 min
 we score 1,000 TEST days (common random numbers) after setting slots on 300 TRAIN days.
 
@@ -24,7 +25,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from src.slots import (Uncertainty, make_days, promise_shift, score, score_dynamic, simulate_slots,
+from src.slots import (Uncertainty, make_days, promise_shift, promise_shift_dynamic, score, score_dynamic, simulate_slots,
                        slots_mean_timetable, slots_median, slots_nominal, slots_quantile)
 from src.synth import make_ward, plan_balanced, plan_status_quo
 from src.traffic import TEST_SEED, TRAIN_SEED
@@ -54,16 +55,20 @@ def evaluate(inst, plan, design, seed, tr, te):
         res = {k: score(inst, plan, a, W, te) for k, a in pol.items()}
         res["C"] = score_dynamic(inst, plan, pol["B"], W, te, tr)
         pol["C"] = pol["B"]
+        res["Cq90"] = score_dynamic(inst, plan, pol["Bq90"], W, te, tr, q=0.9)   # D27 Model C
+        pol["Cq90"] = pol["Bq90"]
         for k, r in res.items():
             P = r["p"]
             Rb = np.array(list(r["R"].values()))
             rows.append({
                 "ward_seed": seed, "design": design, "policy": k, "W": W,
-                "R": P.mean(), "min_p": P.min(), "p10_p": np.percentile(P, 10),
+                "R": P.mean(), "min_p": P.min(),
+                "updates_per_day": r.get("n_updated_per_day", 0.0), "p10_p": np.percentile(P, 10),
                 "nbhd_min_R": Rb.min(), "nbhd_gap": Rb.max() - Rb.min(),
                 "late_mean_min": r["late_mean_all"],
                 "slot_ends_after_11_share": float((pol[k][stops] + W > WINDOW_END).mean()),
-                "promise_shift_min": promise_shift(inst, plan, pol[k], W, tr),
+                "promise_shift_min": (promise_shift_dynamic(inst, plan, r, W, tr) if "slot_days" in r
+                                      else promise_shift(inst, plan, pol[k], W, tr)),
                 "visits_after_11_share": after11, "km": km(inst, plan),
                 "max_load_hh": max(loads), "load_cv": float(np.std(loads) / np.mean(loads)),
             })

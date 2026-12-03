@@ -130,20 +130,40 @@ def score(inst, plan, slot_start, W, days, weight="points"):
 
 # ---------- Model C: one slot update at 08:00 using only what is known by then (decision D2) ---
 
-def score_dynamic(inst, plan, slot_start0, W, days, train_days, tau=90.0, notice=30.0, weight="points"):
-    """Model C. Start from the static slots slot_start0. At time tau (08:00 = 90 min after 06:30)
-    each truck reports which points it has started and when. For every point not yet started,
-    the plan re-forecasts its arrival (median over TRAIN draws, rolled forward from the truck's
-    estimated state) and RE-ANNOUNCES the slot, centred on that forecast - but only if the new
-    slot opens at least `notice` minutes after tau (residents need warning); otherwise the old
-    slot stays. Information used: start times observed up to tau only (no peeking).
-    Returns the same dict as score() plus 'n_updated'."""
+H_MAX = 4          # calibration buckets: 1, 2, 3, 4+ points ahead of the truck at 08:00
+MIN_CAL = 30       # minimum calibration cases per (route, bucket)
+
+
+def _subset(days, idx):
+    return {k: v[idx] for k, v in days.items()}
+
+
+def _arrivals(inst, plan, days, slot_start):
+    """Arrival times BEFORE waiting (on time iff arrival <= slot end), shape (n_days, n+1)."""
     S = days["F"].shape[0]
-    M = train_days["F"].shape[0]
-    stops = np.array(inst.stops)
+    arr = np.full((S, inst.n + 1), np.nan)
+    for v, route in enumerate(plan):
+        t = days["delay"][:, v].copy()
+        prev = 0
+        for j in route:
+            t = t + inst.base_min[prev, j] * days["F"][:, j]
+            arr[:, j] = t
+            t = np.maximum(t, slot_start[..., j]) + inst.service[j] * days["xi"][:, v] * days["eta"][:, j]
+            prev = j
+    return arr
+
+
+def _update_slots(inst, plan, slot_start0, W, days, draws, tau, notice, rule, record=None):
+    """Core of Model C. At tau each truck's started points are observed; every point not yet
+    started is re-forecast by rolling the route forward from the truck's estimated state with
+    the forecast `draws` (TRAIN days). rule(samples (S, M), h (S,), v) -> new slot start (S,), where h
+    = how many points ahead of the truck the point is. The new slot replaces the old one only if
+    it opens >= `notice` min after tau. If `record` is a list, (route, point, day mask, median fc, h)
+    are appended for every not-yet-started point (used for calibration)."""
+    S = days["F"].shape[0]
+    M = draws["F"].shape[0]
     slot = np.tile(slot_start0, (S, 1))                         # per-day slot starts
-    # 1) simulate up to tau with the static slots to get the observed state
-    st0 = simulate_slots(inst, plan, days, slot_start0)
+    st0 = simulate_slots(inst, plan, days, slot_start0)         # observed state up to tau
     n_upd = 0
     for v, route in enumerate(plan):
         if not route:
@@ -161,30 +181,90 @@ def score_dynamic(inst, plan, slot_start0, W, days, train_days, tau=90.0, notice
         span_nom = nom[np.maximum(k_last, 0)] - nom[0]
         r = np.where((k_last >= 1) & (span_nom > 0), span_obs / np.where(span_nom > 0, span_nom, 1), 1.0)
         r = np.clip(r, 0.5, 3.0)
-        # estimated time the truck is free to leave its last started point (or the depot)
         svc_last = inst.service[np.array(route)[np.maximum(k_last, 0)]]
         # not started anything yet -> it left the depot at its (now known) start delay
         ready = np.where(k_last >= 0, np.maximum(tau, s_last + svc_last * r), days["delay"][:, v])
-        # 2) roll forward with TRAIN draws (M samples per day), vectorised as (S, M)
         t = np.repeat(ready[:, None], M, axis=1)
         prev = np.where(k_last >= 0, np.array(route)[np.maximum(k_last, 0)], 0)
         for pos, j in enumerate(route):
             todo = k_last < pos                                 # day rows where j not yet started
             if not todo.any():
                 continue
-            # travel from previous point (prev differs per row only for the first remaining point)
-            leg = inst.base_min[prev, j][:, None] * train_days["F"][None, :, j]
-            t_new = t + leg
-            # rows where j is not the first remaining point keep rolling; first-remaining rows start from ready
-            fc = np.median(t_new, axis=1)
-            new_a = np.maximum(fc - W / 2, 0.0)
+            t_new = t + inst.base_min[prev, j][:, None] * draws["F"][None, :, j]
+            h = pos - k_last
+            if record is not None:
+                record.append((v, j, todo, np.median(t_new, axis=1), h))
+            new_a = rule(t_new, h, v)
             allow = todo & (new_a >= tau + notice)
             slot[allow, j] = new_a[allow]
             n_upd += int(allow.sum())
-            svc = inst.service[j] * r[:, None] * train_days["eta"][None, :, j]
+            svc = inst.service[j] * r[:, None] * draws["eta"][None, :, j]
             t = np.where(todo[:, None], np.maximum(t_new, slot[:, j][:, None]) + svc, t)
             prev = np.where(todo, j, prev)
-    # 3) re-simulate the whole day with per-day slots
+    return slot, n_upd / S
+
+
+def calibrate_update(inst, plan, slot_start0, W, calib_days, draws, tau=90.0, q=0.9):
+    """Split-conformal calibration of the 08:00 forecast on TRAIN days only.
+    Returns offsets Q[v, h] (route v, h = 1..H_MAX points ahead): the q-quantile of (actual
+    arrival - median forecast) on the calibration days, per route so that every neighbourhood
+    keeps ~q reliability (a single ward-wide offset widened the neighbourhood gap); routes with
+    fewer than MIN_CAL cases use the ward-wide value (last row). Why: the forecast's own sample spread ignores the error in
+    the estimated truck slowdown, so its raw 90th percentile is kept only ~70% of the time (tested
+    on synthetic ward 1). Calibrating on held-out TRAIN days restores the intended reliability."""
+    rec = []
+    _update_slots(inst, plan, slot_start0, W, calib_days, draws, tau, np.inf,
+                  lambda t_new, h, v: np.zeros(t_new.shape[0]), record=rec)
+    arr = _arrivals(inst, plan, calib_days, slot_start0)
+    V = len(plan)
+    err = {}                                         # (vehicle or None=pooled, h bucket) -> errors
+    for v, j, todo, med, h in rec:
+        hb = np.clip(h, 1, H_MAX)
+        for b in range(1, H_MAX + 1):
+            m = todo & (hb == b)
+            if m.any():
+                e = arr[m, j] - med[m]
+                err.setdefault((v, b), []).append(e)
+                err.setdefault((None, b), []).append(e)
+    Q = np.zeros((V + 1, H_MAX + 1))                 # row V = pooled
+    last = 0.0
+    for b in range(1, H_MAX + 1):
+        e = np.concatenate(err.get((None, b), [np.array([])]))
+        if len(e) >= MIN_CAL:
+            last = float(np.quantile(e, q))
+        Q[V, b] = last
+    for v in range(V):
+        for b in range(1, H_MAX + 1):
+            e = np.concatenate(err.get((v, b), [np.array([])]))
+            Q[v, b] = float(np.quantile(e, q)) if len(e) >= MIN_CAL else Q[V, b]
+    return Q
+
+
+def score_dynamic(inst, plan, slot_start0, W, days, train_days, tau=90.0, notice=30.0, weight="points",
+                  q=None):
+    """Model C. Start from the static slots slot_start0. At time tau (08:00 = 90 min after 06:30)
+    each truck reports which points it has started and when. Every point not yet started is
+    re-forecast and its slot RE-ANNOUNCED - but only if the new slot opens at least `notice`
+    minutes after tau (residents need warning); otherwise the old slot stays.
+    Information used: start times observed up to tau only (no peeking at TEST days).
+
+    q=None : slot centred on the MEDIAN forecast over all TRAIN draws (pairs with rule B).
+    q=0.9  : decision D27 Model C = Bq90 + 08:00 update. TRAIN days are split in two: the first
+             half are forecast draws, the second half calibrates the forecast error
+             (calibrate_update); the new slot END = median forecast + Q[h].
+    Returns the same dict as score() plus 'n_updated_per_day', 'slot_days' and 'start'."""
+    stops = np.array(inst.stops)
+    if q is None:
+        rule = lambda t_new, h, v: np.maximum(np.median(t_new, axis=1) - W / 2, 0.0)
+        slot, n_upd = _update_slots(inst, plan, slot_start0, W, days, train_days, tau, notice, rule)
+    else:
+        M = train_days["F"].shape[0]
+        draws, calib = _subset(train_days, slice(0, M // 2)), _subset(train_days, slice(M // 2, M))
+        Q = calibrate_update(inst, plan, slot_start0, W, calib, draws, tau, q)
+        rule = lambda t_new, h, v: np.maximum(np.median(t_new, axis=1) + Q[v, np.clip(h, 1, H_MAX)] - W, 0.0)
+        slot, n_upd = _update_slots(inst, plan, slot_start0, W, days, draws, tau, notice, rule)
+    # re-simulate the whole day with per-day slots
+    S = days["F"].shape[0]
     start = np.full((S, inst.n + 1), np.nan)
     for v, route in enumerate(plan):
         t = days["delay"][:, v].copy()
@@ -201,7 +281,8 @@ def score_dynamic(inst, plan, slot_start0, W, days, train_days, tau=90.0, notice
     hh = inst.demand[stops].astype(float)
     out = {"p": on.mean(axis=0), "late_mean": late.mean(axis=0), "stops": stops,
            "slot_end_after_11": int((end.mean(axis=0) > inst.win_end[stops]).sum()),
-           "R_day": {}, "R": {}, "R_hh": {}, "n_updated_per_day": n_upd / S}
+           "R_day": {}, "R": {}, "R_hh": {}, "n_updated_per_day": n_upd,
+           "slot_days": slot[:, stops], "start": start[:, stops]}
     for w in inst.wards:
         m = np.array([inst.ward[i] == w for i in stops])
         out["R_day"][w] = on[:, m].mean(axis=1)
@@ -240,3 +321,11 @@ def promise_shift(inst, plan, slot_start, W, train_days):
     med = np.nanmedian(simulate_slots(inst, plan, train_days), axis=0)
     s = np.array(inst.stops)
     return float(np.mean(slot_start[s] + W / 2 - med[s]))
+
+
+def promise_shift_dynamic(inst, plan, res, W, train_days):
+    """promise_shift for a dynamic (Model C) result: uses the per-day slots actually announced
+    after the 08:00 update (res['slot_days']), averaged over test days."""
+    med = np.nanmedian(simulate_slots(inst, plan, train_days), axis=0)
+    s = np.array(inst.stops)
+    return float(np.mean(res["slot_days"].mean(axis=0) + W / 2 - med[s]))

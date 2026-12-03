@@ -1,0 +1,12 @@
+Item,Source,Status
+"Ward boundaries (GBA 369 wards, Dec 2025)",Greater Bengaluru Authority KML,Observed
+"Road network, Nagasandra + Dodda Bidarakallu",OpenStreetMap (osmnx),Observed
+Population,Census 2011 (via ward KML),"Observed, 2011"
+Household size 3.71,"Census 2011, old BBMP wards 14, 15, 39, 40",Derived
+"Workload per vehicle: 20 blocks, 530-2,305 HH (mean 1,147, CV 0.38)","BBMP SWM microplan 2017, ward 40",Observed
+"Deployed vehicles: 19 autos for 20,842 HH","BBMP SWM microplan 2017, ward 39",Observed
+"Shift 06:30, households served by 11:00",BBMP/BSWML scope of work,Sourced
+"Vehicle norm: 1 per 750-1,000 HH",BBMP; microplan,Sourced
+"Travel time = 0.69 + 4.64 x straight-line km (R2 0.82), detour 1.40",Fitted on the real OSM network,Derived
+"Start delay U(0, 60) min; service CV 0.15 (truck-day) and 0.20 (point); traffic lognormal",No public data (no GPS on auto tippers),"Assumed, sensitivity tested"
+Depot location,Not public,"Placeholder, sensitivity tested"

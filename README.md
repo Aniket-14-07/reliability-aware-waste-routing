@@ -3,7 +3,41 @@
 MSc Data Science research project, CHRIST (Deemed to be University), Bengaluru.
 Team: Abel Mathews, Aliya Zuha, Aniket Agarwal. Guide: Dr. Vinay K.
 
-**Question:** If waste trucks are routed only to minimise distance, do some wards get late collection more often when traffic is unpredictable? Can a reliability-aware planner close that gap without adding much distance?
+**Title (D26, to confirm with guide):** *Reliability-Aware Routing for Door-to-Door Waste Collection under Stochastic Delays: Published Collection Slots and Neighbourhood Service Equity in Bengaluru*
+
+**Question:** If every street gets a published collection slot, how often does the auto tipper keep that promise when start times, service times and traffic vary from day to day, and is the promise equally reliable for every neighbourhood? Three models (D27):
+
+| Model | Routes | Slot rule |
+|---|---|---|
+| **A** current practice | distance-first (real wards) / microplan blocks (synthetic) | timetable: slot centred on the planned time |
+| (A+ fairness check) | same as A | expected-value timetable (includes the average late start) |
+| **B** reliability-aware, static | balanced workload | equal-reliability: slot end at the 90th percentile of simulated arrival |
+| **C** reliability-aware, dynamic | balanced workload | Model B + one calibrated slot update at 08:00 |
+
+Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common random numbers), not a model.
+
+## Final results (2026-12-03) - paper tables and figures in `results/paper/`
+
+`results/paper/tables.md` has all four tables; `python -m experiments.build_paper` regenerates them.
+
+**30 synthetic wards, 60-min slots (mean, paired 95% CI across wards):**
+
+| | On time | Neighbourhood gap | Worst point | Promise later than median by | Visits after 11:00 |
+|---|---|---|---|---|---|
+| Model A | 0.607 | 0.144 | 0.48 | -23 min (too early) | 9.4% |
+| A+ (check) | 0.883 | 0.121 | 0.71 | +1 min | 9.4% |
+| Model B | 0.905 | **0.048** | **0.85** | +7 min | 4.3% |
+| Model C | **0.912** | 0.052 | 0.83 | +5 min | 4.3% |
+
+- B vs A: +29.9 pts on time, gap -0.096, worst point +0.38 (better in 30/30 wards). B vs A+: +2.3 pts, gap -0.074 (29-30/30 wards).
+- C vs B: +0.6 pts on time (27/30 wards, p < 0.001) and promises 2.2 min earlier; gap unchanged (p = 0.24); worst point -2.4 pts. The update helps the average and the promise time, not equity.
+- Balanced workloads cost +1.1 km per ward and cut the heaviest load from ~1,808 to ~1,178 households.
+
+**Real wards (2,000 test days):** Dodda Bidarakallu A 0.625 / A+ 0.902 / B 0.904 / C 0.918; Nagasandra 0.613 / 0.897 / 0.901 / 0.913. Model C has a first-vs-last-stop gap of 0.00-0.02 (A+ 0.15-0.17, A 0.35-0.41).
+
+**Sensitivity (10 scenarios x 2 wards = 20 cases):** C has the highest on-time share in 14/20. A+ wins the other 6, all EASY cases (service variability x0.5, 90-min slots, 750-HH fleet norm), where it reaches 0.93-0.96 while B and C stay near their 90% target. B and C stay between 0.886 and 0.937 in every case; A+ ranges 0.72-0.96 and falls to 0.72 with 30-min slots and 0.81 with 90-min start delays. Model B/C are a reliability *target*, not a maximiser.
+
+**Model C method note (D28):** the 08:00 re-forecast is calibrated on held-out TRAIN days (split conformal, per route and per number of points ahead). Without calibration, the update lowered reliability (0.84 vs 0.91), because the forecast's spread ignores the error in the truck's estimated slowdown.
 
 > **Data honesty.** Every parameter is labelled OBSERVED / SOURCED / DERIVED / ASSUMED in `data/config/real_area.json`. Road network and ward boundaries are OBSERVED. Window and fleet norm are SOURCED. Point placement and demand are DERIVED. Speeds, household size and service time are ASSUMED until calibrated. Traffic randomness is SYNTHETIC. The depot is a PLACEHOLDER until `data/raw/facilities.json` is filled. No result here describes actual GBA/BBMP collection performance.
 
@@ -15,20 +49,23 @@ Team: Abel Mathews, Aliya Zuha, Aniket Agarwal. Guide: Dr. Vinay K.
 | M2 | OR-Tools Model A, checked against M1 exact answers; real road network for Nagasandra + Dodda Bidarakallu | **Done** (depot = placeholder until facilities.json) |
 | M3 | Published slots under uncertainty: Models A, B, C on the real area + sensitivity | **Done** (depot = placeholder) |
 | M4 | Monte Carlo policy study: 30 synthetic wards calibrated on BBMP microplan + real network; 5 slot policies x 2 workload designs x 3 slot widths | **Done** |
-| M4 | Model C: dynamic re-plan at 08:00 | — |
-| M5 | Experiments, sensitivity, figures | — |
+| M5 | Three-model framing (D27); Model C = Bq90 + calibrated 08:00 update (D28); re-run everything; paper tables and figures | **Done** (2026-12-03) |
+| M6 | Paper writing | Next |
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q              # 59 tests should pass (~70 s)
+python -m pytest -q              # 61 tests should pass (~70 s)
 python -m experiments.run_toy    # M1 table -> results/tables/toy_m1.csv
 python -m experiments.run_m2     # M2 (~4 min): solver check, real instance, map, stress test
-python -m experiments.run_m3     # M3 (~12 min): real wards, 5 slot policies, sensitivity
-python -m experiments.run_mc 30  # M4 (~20 min): Monte Carlo over 30 synthetic wards
-python -m experiments.analyse_mc # M4 tables + figures
+python -m experiments.run_m3     # (~20 min) real wards, 6 slot policies x 2 route designs, sensitivity
+python -m experiments.run_mc 30  # (~12 min) Monte Carlo over 30 synthetic wards
+python -m experiments.analyse_mc # all-policy summary tables + figures
+python -m experiments.build_paper # paper tables 1-4 + figures 1-4 -> results/paper/
 ```
+
+## Earlier milestones (kept for the record; numbers superseded by the final results above)
 
 ## M2 results (2026-11-18)
 
@@ -100,7 +137,8 @@ src/traffic.py           seeded traffic scenarios (TRAIN seed 1001, TEST seed 20
 src/evaluate.py          simulate a plan, compute p_i, R_w, gap, min_R, minutes late
 src/enumerate_solver.py  exact solver for tiny instances (tries all 2,520 plans)
 src/ortools_solver.py    Model A with OR-Tools (any size), float re-check of every plan
-src/slots.py             slot model, uncertainty, slot policies A, A+, B, Bq90, C
+src/slots.py             slot model, uncertainty, slot policies A, A+, B, Bq90, C, Cq90 (calibrated 08:00 update)
+experiments/build_paper.py  final paper tables + figures (results/paper/)
 src/synth.py             synthetic wards calibrated on BBMP microplan + real network
 docs/paper_outline.md    paper structure, numbers, figures to use
 src/real_instance.py     real wards + OSM roads -> collection points + travel-time matrix
