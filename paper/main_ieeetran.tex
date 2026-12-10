@@ -1,0 +1,40 @@
+% Official IEEE class version, for Overleaf (IEEEtran.cls and IEEEtran.bst are built in there).
+% Same section files, figures and bibliography as main.tex. Not compiled in the build environment
+% (IEEEtran is not installed there) - compile once on Overleaf and check layout before submitting.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,multirow,array}
+\usepackage{algorithm,algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+
+\begin{document}
+\title{Reliability-Aware Routing for Door-to-Door Waste Collection under Stochastic Delays: Published Collection
+Slots and Neighbourhood Service Equity in Bengaluru}
+
+\author{\IEEEauthorblockN{Aniket Agarwal, Abel Mathews, Aliya Zuha, Vinay K}
+\IEEEauthorblockA{\todo{Department}, CHRIST (Deemed to be University), Bengaluru, India\\
+\todo{email addresses}}}
+
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/models}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

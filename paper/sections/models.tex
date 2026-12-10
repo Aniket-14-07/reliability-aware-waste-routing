@@ -1,0 +1,129 @@
+\section{Planning Models}
+\label{sec:models}
+
+Each model combines a routing design with a slot rule (Table~\ref{tab:models}). Fig.~\ref{fig:framework}
+shows how plans are built and tested.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=1pt, align=center, font=\footnotesize, inner sep=3pt,
+              minimum height=0.9cm, text width=2.35cm},
+  lab/.style={font=\scriptsize\itshape, align=center},
+  arr/.style={-{Stealth[length=4pt]}, thin}]
+\node[box] (data) {Open data\\ OSM, Census 2011,\\ ward microplans};
+\node[box, right=0.45cm of data] (inst) {Instances\\ 2 real wards,\\ 30 synthetic wards};
+\node[box, below=0.55cm of inst] (route) {Routes\\ distance-first or\\ workload-balanced};
+\node[box, left=0.45cm of route] (train) {TRAIN days\\ (simulated)};
+\node[box, below=0.55cm of route] (slot) {Slot rule\\ A, A+, B (and C's\\ calibration)};
+\node[box, left=0.45cm of slot] (test) {TEST days\\ (held out, common\\ random numbers)};
+\node[box, below=0.55cm of slot] (score) {Monte Carlo replay\\ incl. 08:00 update\\ for Model C};
+\node[box, left=0.45cm of score] (metric) {Measures\\ on time, gaps,\\ promise shift, km};
+\draw[arr] (data) -- (inst);
+\draw[arr] (inst) -- (route);
+\draw[arr] (route) -- (slot);
+\draw[arr] (train) -- (slot);
+\draw[arr] (slot) -- (score);
+\draw[arr] (test) -- (score);
+\draw[arr] (score) -- (metric);
+\end{tikzpicture}
+\caption{Study framework. Slots are set on TRAIN days only; every plan is scored on the same held-out TEST days.
+Monte Carlo replay is the testing method, not a model.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Routing Designs}
+Routes come from a capacitated vehicle routing problem with time windows on the nominal day (no delay, all
+factors equal to one):
+\begin{equation}
+\min\ \sum_{v\in V}\sum_{(j,k)\in\pi_v} c_{jk} \;+\; \lambda \max_{v\in V} T_v
+\label{eq:route}
+\end{equation}
+subject to every point being visited once, at most $Q=1{,}000$ households per vehicle, and every nominal service
+start within $[0,270]$ minutes. Here $c_{jk}$ is the road distance and $T_v$ the nominal duration of route $v$. We
+solve it with the OR-Tools routing library~\cite{ortools_routing} using guided local search. A
+\emph{distance-first} design uses $\lambda=0$, which is current practice. A \emph{workload-balanced} design uses
+$\lambda=300$ metres per minute of the longest route, which evens out route durations at a small cost in
+distance. In the synthetic wards the status quo assigns one vehicle to each microplan block and orders its points
+by shortest route. The balanced design re-partitions the same points so that no vehicle carries more than
+$1.05$ times the average households per vehicle.
+
+\subsection{Static Slot Rules}
+Let $t^0_i$ be the service start of point $i$ on the nominal day, and $A^{\mathrm{f}}_i(\omega)$ its arrival on a
+TRAIN day if the vehicle never waits.
+\begin{itemize}
+\item \textbf{Timetable (Model A).} The slot is centred on the planned time, $a_i=\max(0,\,t^0_i-W/2)$. This is
+what a planner publishes from a deterministic schedule.
+\item \textbf{Expected-value timetable (A+).} The same, but the nominal day uses the \emph{average} start delay
+$U/2$. It is a careful deterministic planner and serves as a fairness check against an easy baseline.
+\item \textbf{Equal-reliability slots (Model B).} The slot ends at the 90th percentile of simulated arrival,
+\begin{equation}
+a_i=\max\!\big(0,\; Q_{0.9}\{A^{\mathrm{f}}_i(\omega):\omega\in\Omega_{\mathrm{train}}\}-W\big),
+\label{eq:q90}
+\end{equation}
+so every point targets the same on-time probability regardless of its route position. Points late in a route
+receive later slots, which is the cost of the promise.
+\end{itemize}
+
+\subsection{Calibrated 08:00 Update (Model C)}
+Model C starts from Model B's slots and re-announces them once, at $\theta=$ 08:00 (90 minutes into the shift),
+using only what is observable by then: which points each vehicle has started and when. Algorithm~\ref{alg:update}
+gives the procedure. For each vehicle the planner estimates its slowdown so far, $\hat r_v$, as the ratio of
+observed to nominal time between its first and last started points (clipped to $[0.5,3]$; $\hat r_v=1$ if fewer
+than two points have started). It then rolls the rest of the route forward over $M$ forecast draws of service and
+travel factors, which gives a median forecast $m_j$ for every point $j$ not yet started.
+
+A first version set the new slot end at the 90th percentile of these forecast draws. It \emph{lowered}
+reliability (Section~\ref{sec:res-update}), because the draws ignore the error in $\hat r_v$: re-announced slots were
+kept only about 71\% of the time. We therefore calibrate the forecast with split conformal
+prediction~\cite{angelopoulos2023conformal}. The TRAIN days are split in two halves. The first half supplies the
+forecast draws. On the second half the same procedure is run without changing any slot, and the residuals
+$e=A_j-m_j$ between actual arrival and median forecast are recorded. Residuals are grouped by route $v$ and by
+$h$, the number of points between the vehicle and point $j$ ($h=1,2,3,\geq 4$). The calibrated slot end is
+\begin{equation}
+a'_j+W=m_j+\hat Q_{v,h},\qquad \hat Q_{v,h}=Q_{0.9}\{e:\ \text{route } v,\ \text{bucket } h\},
+\label{eq:conformal}
+\end{equation}
+and groups with fewer than 30 residuals use the ward-wide value. Offsets are per route because, in preliminary tests, a single ward-wide offset reached 90\% on average but
+widened the neighbourhood gap. A new slot is announced only if it opens at least 30 minutes after 08:00, so residents get notice; slots
+may move earlier or later. Routes do not change.
+
+\begin{algorithm}[t]
+\caption{08:00 slot update of Model C (one day)}
+\label{alg:update}
+\footnotesize
+\begin{algorithmic}[1]
+\Require routes $\pi_v$; Model B slots $a$; forecast draws $\{F^m,\eta^m\}_{m=1}^{M}$; offsets $\hat Q_{v,h}$
+\For{each vehicle $v$}
+  \State $k\gets$ last point of $\pi_v$ started by $\theta$; observe its start $B_k$
+  \State $\hat r_v\gets$ observed / nominal time from first to last started point, clipped to $[0.5,3]$
+  \State $t^m\gets\max(\theta,\,B_k+s_k\hat r_v)$ for all $m$ \Comment{$t^m\gets d_v$ if nothing started}
+  \For{each point $j$ after $k$ on $\pi_v$, $h=1,2,\dots$}
+    \State $A^m_j\gets t^m+\tau_{\mathrm{prev},j}F^m_j$ for all $m$; \quad $m_j\gets\mathrm{median}_m A^m_j$
+    \State $a'\gets\max(0,\,m_j+\hat Q_{v,\min(h,4)}-W)$
+    \If{$a'\geq\theta+30$} $a_j\gets a'$ \Comment{re-announce with notice}
+    \EndIf
+    \State $t^m\gets\max(A^m_j,a_j)+s_j\hat r_v\eta^m_j$ for all $m$
+  \EndFor
+\EndFor
+\State \Return updated slots $a$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[t]
+\caption{Models Compared}
+\label{tab:models}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lL{2.2cm}L{2.5cm}L{1.55cm}@{}}
+\toprule
+Model & Routes & Slot rule & Information \\
+\midrule
+A & Distance-first / microplan blocks & Centred on nominal time & Plan only \\
+A+ & As A & Centred on expected time & Plan + mean delay \\
+B & Workload-balanced & End at 90th pct.\ of arrival, Eq.~\eqref{eq:q90} & TRAIN days \\
+C & As B & B, then calibrated update at 08:00, Eq.~\eqref{eq:conformal} & TRAIN days + starts before 08:00 \\
+\bottomrule
+\end{tabular}
+\end{table}

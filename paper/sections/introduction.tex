@@ -1,0 +1,50 @@
+\section{Introduction}
+\label{sec:intro}
+
+Collecting household waste is one of the few services a city delivers to every doorstep every day. Cities
+worldwide generate about two billion tonnes of solid waste a year, and collection is the first link in every
+management chain that follows it~\cite{kaza2018whatawaste}. In India the Solid Waste Management Rules, 2026,
+which replaced the 2016 Rules from 1 April 2026, require local bodies to collect segregated waste from every
+household and to track all stages of waste management online~\cite{moefcc2026swm,pib2026swm}.
+
+In Bengaluru, door-to-door collection is done each morning by small auto tippers, each serving a block of several
+hundred to over two thousand households. The city's waste agency plans on roughly 750 households per
+vehicle~\cite{dh2026norm}. Residents must hand over segregated waste in person, so \emph{when} the vehicle comes
+matters as much as \emph{whether} it comes. Residents repeatedly report that vehicles do not visit on
+schedule~\cite{dh_irregular}. In July 2026 the agency stated that none of the city's 5,150 auto tippers carried a GPS
+device, and linked this gap to complaints of irregular collection and illegal dumping~\cite{newskarnataka2026gps}.
+GPS pilots began in August 2026~\cite{cw2026pilot}. Once vehicles are tracked, a natural next step is to publish
+a collection time for every street, much as parcel carriers quote delivery windows.
+
+A published time is a promise, and a promise is useful only if it is kept. For a public service it must also be
+kept \emph{equally}: a plan that is punctual for streets near the start of a route and unreliable for streets at
+its end treats some neighbourhoods worse than others every day. Existing routing work for waste collection in
+India minimises distance or cost~\cite{das2015kolkata,kala2023delhi,priyadarshi2023dynamic}. The literature on
+promised time windows, mostly for commercial deliveries, optimises cost or a service level for a given
+customer set~\cite{jabali2015sitw,vareias2019reliability,ehmke2015service}. Neither tells a municipality how to set
+collection times that residents can rely on.
+
+This paper addresses three research questions.
+\begin{enumerate}
+\item[\textbf{RQ1}] How reliable are collection slots read from a deterministic timetable when start times,
+service times and traffic vary from day to day?
+\item[\textbf{RQ2}] Can routing and slot design make the promise both reliable and equal across neighbourhoods,
+and at what cost in distance and in how late the promise is?
+\item[\textbf{RQ3}] Does one mid-morning re-announcement of the remaining slots improve the promise?
+\end{enumerate}
+
+Our contributions are as follows. (i) We frame published collection slots as self-imposed time
+windows~\cite{jabali2015sitw} for a municipal service, with on-time reliability and its spread across
+neighbourhoods and route positions as the primary measures. (ii) We compare three planning models: current
+practice; a reliability-aware static plan with \emph{equal-reliability} slots; and the same plan with a
+mid-morning update whose forecast is calibrated by split conformal prediction~\cite{angelopoulos2023conformal}.
+We show that the calibration is necessary: the uncalibrated update makes promises worse. (iii) We evaluate the
+models on a real two-ward case built from open data and on 30 synthetic wards calibrated on municipal ward
+microplans, with held-out test days, common random numbers and a sensitivity analysis. (iv) We turn the results into
+recommendations for publishing collection times. Code and data are openly available.\footnote{\todo{repository
+URL to be made public before submission}}
+
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:problem} describes the setting, data and
+uncertainty model, Section~\ref{sec:models} the three models, and Section~\ref{sec:experiments} the experimental
+design. Section~\ref{sec:results} reports results, Section~\ref{sec:discussion} discusses implications and
+limitations, and Section~\ref{sec:conclusion} concludes.

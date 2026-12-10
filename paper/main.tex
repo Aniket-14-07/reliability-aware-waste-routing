@@ -1,0 +1,71 @@
+% ---------------------------------------------------------------------------------------------
+% First draft, 10 Dec 2026. Compiles with pdflatex + bibtex using standard packages only.
+% Layout follows the IEEE conference template (two columns, Times 10 pt, IEEE headings and
+% reference style). To submit with the official class, use main_ieeetran.tex on Overleaf:
+% it \input{}s the same section files.
+% Build:  cd paper && latexmk -pdf main.tex
+% ---------------------------------------------------------------------------------------------
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,multirow,array}
+\usepackage{algorithm,algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{stfloats}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---- IEEE-style headings, captions and abstract ----
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
+\titleformat{\section}{\normalfont\normalsize\scshape\centering}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus 0.5ex}{0.9ex}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\Alph{subsection}.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 0.3ex}{0.6ex}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{}{0em}{}[:]
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup[table]{font={footnotesize,sc},labelsep=newline,justification=centering,skip=3pt}
+\captionsetup[figure]{font=footnotesize,labelsep=period,name=Fig.,justification=justified,skip=3pt}
+\renewenvironment{abstract}{\small\bfseries\noindent\textit{Abstract}---}{\par\medskip}
+\newenvironment{IEEEkeywords}{\small\bfseries\noindent\textit{Index Terms}---}{\par\medskip}
+\setlength{\parindent}{1em}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+
+\title{\vspace{-1.2em}\fontsize{22}{26}\selectfont Reliability-Aware Routing for Door-to-Door Waste Collection
+under Stochastic Delays: Published Collection Slots and Neighbourhood Service Equity in Bengaluru}
+\author{
+\begin{tabular}{cccc}
+Aniket Agarwal & Abel Mathews & Aliya Zuha & Vinay K\\[-0.2em]
+\multicolumn{4}{c}{\small\itshape \todo{Department}, CHRIST (Deemed to be University), Bengaluru, India}\\[-0.2em]
+\multicolumn{4}{c}{\small \todo{email addresses}}
+\end{tabular}}
+\date{}
+
+\begin{document}
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/models}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{ieeetr}
+{\footnotesize\bibliography{refs}}
+\end{document}

@@ -1,0 +1,18 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied what it takes for a city to publish reliable collection times for door-to-door waste collection. On a
+real two-ward case in Bengaluru and 30 synthetic wards, slots read from a deterministic timetable are kept on only
+about 61\% of visits, and reliability falls with a household's position in the route (RQ1). Setting every slot end
+at the same quantile of simulated arrival raises the on-time share to about 90\% and cuts the gap between the best-
+and worst-served neighbourhoods by two thirds. Balancing vehicle workloads finishes more visits before 11:00 for
+about 1~km of extra driving per ward. The price is that slots are announced a few minutes later than the typical
+arrival (RQ2). A single mid-morning re-announcement adds 0.6--1.5 points of reliability, but only if its forecast is calibrated on past days; uncalibrated, it does harm (RQ3).
+
+Future work should estimate the variability inputs from GPS records as they become available, extend the analysis
+to the whole city, let the update also re-route vehicles, and choose the reliability target together with
+residents.
+
+\section*{Acknowledgment}
+The authors thank OpenCity and the OpenStreetMap contributors for open data. \todo{Add funding or institutional
+acknowledgement if any; confirm author order and whether the guide is a co-author.}
