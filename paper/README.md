@@ -9,6 +9,7 @@
 | `refs.bib` | 39 references, all checked against publisher/index records |
 | `figs/*.pdf` | Vector figures; regenerate with `python -m paper.make_figures` (run from repo root) |
 | `make_figures.py` | Figure code (reads `results/tables/*.csv`) |
+| `Reliability_Waste_Collection_Draft.docx` | Word review copy (single column); rebuild with `python make_docx.py` after compiling main.tex |
 
 Numbers in the text come from `results/paper/tables.md` (built by `experiments/build_paper.py`) and
 `results/tables/calibration_check.csv` (built by `experiments/calibration_check.py`). If an experiment is re-run,

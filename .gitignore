@@ -15,3 +15,4 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/__pycache__/
+paper/build_docx/
