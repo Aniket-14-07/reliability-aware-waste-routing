@@ -16,6 +16,8 @@ Team: Abel Mathews, Aliya Zuha, Aniket Agarwal. Guide: Dr. Vinay K.
 
 Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common random numbers), not a model.
 
+**Paper first draft (2026-12-10):** `paper/main.pdf` (sources in `paper/`, literature notes in `docs/literature_review.md`).
+
 ## Final results (2026-12-03) - paper tables and figures in `results/paper/`
 
 `results/paper/tables.md` has all four tables; `python -m experiments.build_paper` regenerates them.
@@ -50,7 +52,7 @@ Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common 
 | M3 | Published slots under uncertainty: Models A, B, C on the real area + sensitivity | **Done** (depot = placeholder) |
 | M4 | Monte Carlo policy study: 30 synthetic wards calibrated on BBMP microplan + real network; 5 slot policies x 2 workload designs x 3 slot widths | **Done** |
 | M5 | Three-model framing (D27); Model C = Bq90 + calibrated 08:00 update (D28); re-run everything; paper tables and figures | **Done** (2026-12-03) |
-| M6 | Paper writing | Next |
+| M6 | Paper writing | First draft done (2026-12-10), team review next |
 
 ## Quick start
 

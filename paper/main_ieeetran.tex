@@ -1,0 +1,40 @@
+% Official IEEE class version, for Overleaf (IEEEtran.cls and IEEEtran.bst are built in there).
+% Same section files, figures and bibliography as main.tex. Not compiled in the build environment
+% (IEEEtran is not installed there) - compile once on Overleaf and check layout before submitting.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,multirow,array}
+\usepackage{algorithm,algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+
+\begin{document}
+\title{Reliable and Equitable Collection Slots for Door-to-Door Waste Collection under Stochastic Delays: Evidence from Bengaluru}
+
+\author{\IEEEauthorblockN{Abel Mathews\IEEEauthorrefmark{1}, Aliya Zuha\IEEEauthorrefmark{1},
+Aniket Agarwal\IEEEauthorrefmark{1}, Dr Vinay K\IEEEauthorrefmark{2}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Masters in Data Science, \IEEEauthorrefmark{2}Assistant Professor\\
+Department of Computer Science, CHRIST University, Bengaluru, India}}
+
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/models}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

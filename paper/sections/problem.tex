@@ -1,0 +1,102 @@
+\section{Setting, Data and Problem}
+\label{sec:problem}
+
+\subsection{Study Area and Data}
+The case study covers two adjacent wards in the west of Bengaluru under the 2025 delimitation of the Greater
+Bengaluru Authority: Nagasandra and Dodda Bidarakallu~\cite{opencity2025wards}. Figure~\ref{fig:map} shows the
+area. The drivable road network was taken from OpenStreetMap~\cite{osm} with OSMnx~\cite{boeing2017osmnx}
+(5,901 nodes and 14,837 directed edges, including a 500~m buffer). Streets with house frontage were grouped into
+60 \emph{collection points}, 30 per ward, by length-weighted $k$-means on street-segment midpoints. Each point is
+placed at the road junction nearest its cluster centre and stands for the households along its streets. Ward
+population (Census 2011~\cite{census2011}, as distributed with the ward boundaries) was spread over points in
+proportion to street length and converted to households with the Census 2011 household size of the corresponding
+former wards (3.71 persons per household). This gives 6,945 households in Dodda Bidarakallu and 6,731 in
+Nagasandra. Service at a point takes 0.2 minutes per household, so about 46 minutes on average. Base travel times
+are shortest paths on the network with assumed loaded-vehicle speeds of 10--25 km/h by road type.
+
+Each ward runs its own fleet, as contracts are ward-wise. Vehicles leave the depot at 06:30 and households should
+be served by 11:00, giving a 270-minute window. A vehicle serves at most 1,000 households (the planning norm),
+which gives 7 vehicles per ward; Dodda Bidarakallu needs an eighth vehicle for a feasible plan. The real mustering
+point is not public, so the depot is placed at the network node nearest the household-weighted centre, and a
+sensitivity case moves it to the farthest point. Table~\ref{tab:data} lists every input with its status.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_map.pdf}
+\caption{Study area: Nagasandra and Dodda Bidarakallu wards (OpenStreetMap network in grey). Circles are the 60
+collection points, sized by households. Lines join the points in the order each vehicle visits them; vehicles drive on
+the road network. (a) Distance-first routes used by Model A. (b) Workload-balanced routes used by Models B
+and C.}
+\label{fig:map}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Data and Assumptions}
+\label{tab:data}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{3.9cm}L{2.55cm}L{1.3cm}@{}}
+\toprule
+Item & Source & Status \\
+\midrule
+Ward boundaries (369 wards, 2025) & OpenCity KML~\cite{opencity2025wards} & Observed \\
+Road network & OpenStreetMap~\cite{osm,boeing2017osmnx} & Observed \\
+Population & Census 2011~\cite{census2011} & Observed (2011) \\
+Household size 3.71 & Census 2011, former wards 14, 15, 39, 40 & Derived \\
+Households per vehicle block: 20 blocks, 530--2,305 (mean 1,147, CV 0.38) & Ward 40 microplan, 2017~\cite{bbmp2017microplan} & Observed \\
+19 vehicles for 20,842 households & Ward 39 microplan, 2017~\cite{bbmp2017microplan} & Observed \\
+Shift 06:30--11:00 & Municipal scope of work & Sourced \\
+Planning norm 750--1,000 households per vehicle & \cite{dh2026norm}; microplans & Sourced \\
+Travel min $=0.69+4.64\times$ straight-line km ($R^2=0.82$); detour 1.40 & Fitted on real network & Derived \\
+Start delay, service and traffic variability & No public data (no GPS) & Assumed; Sec.~\ref{sec:res-sens} \\
+Depot location & Not public & Placeholder; Sec.~\ref{sec:res-sens} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Published Collection Slots}
+Let $N$ be the set of collection points and $V$ the set of vehicles of a ward. A plan consists of routes
+$\pi_v=(\pi_v(1),\dots,\pi_v(n_v))$ for $v\in V$ and a published slot $[a_i,\,a_i+W]$ for every point $i\in N$,
+with slot width $W=60$ minutes unless stated otherwise. Times are measured in minutes after 06:30. Slots are announced in
+advance and are the same every day, except in Model C, which may re-announce them once. On each day the vehicle
+follows its route. If it reaches point $i$ before $a_i$ it waits, because residents bring their waste out for the
+announced slot. The visit is \emph{on time} if service starts no later than the slot end $a_i+W$.
+
+\subsection{Day-to-Day Uncertainty}
+A day $\omega$ is one joint draw of the following quantities, all independent and with mean-one multiplicative
+factors:
+\begin{itemize}
+\item a start delay $d_v(\omega)\sim\mathcal{U}(0,U)$ per vehicle, with $U=60$ minutes (for example, late
+mustering or loading);
+\item a service time $s_i\,\xi_v(\omega)\,\eta_i(\omega)$, where $s_i$ is the nominal service time, $\xi_v$ a
+vehicle-day factor (crew size, absenteeism) with coefficient of variation (CV) 0.15, and $\eta_i$ a point factor
+(households not ready) with CV 0.20, both lognormal;
+\item a travel time $\tau_{jk}\,F_k(\omega)$ for a leg ending at $k$, where $\tau_{jk}$ is the base time and
+$F_k=g\,h_{\mathrm{w}(k)}$ combines a city-wide factor $g$ and an area factor $h$ (lognormal, $\sigma=0.20$
+and $0.15$).
+\end{itemize}
+No public data exist on these quantities for Bengaluru because vehicles are not tracked, so all values are varied in
+the sensitivity analysis. For a vehicle with route $\pi$, the arrival time $A$ and service start $B$ follow the
+recursion
+\begin{align}
+A_{\pi(1)} &= d_v + \tau_{0\pi(1)}F_{\pi(1)}, \qquad B_i = \max(A_i,\; a_i),\label{eq:rec1}\\
+A_{\pi(k+1)} &= B_{\pi(k)} + s_{\pi(k)}\,\xi_v\,\eta_{\pi(k)} + \tau_{\pi(k)\pi(k+1)}F_{\pi(k+1)}.\label{eq:rec2}
+\end{align}
+Delays propagate along the route, so the arrival spread grows with route position.
+
+\subsection{Performance Measures}
+Plans are scored on a set $\Omega$ of test days. The reliability of point $i$ and the ward on-time share are
+\begin{equation}
+p_i=\frac{1}{|\Omega|}\sum_{\omega\in\Omega}\1\{B_i(\omega)\le a_i+W\},\qquad
+R=\frac{1}{|N|}\sum_{i\in N}p_i .
+\label{eq:pi}
+\end{equation}
+Equity is measured on the residents' side. A \emph{neighbourhood} is a microplan block, the area historically
+served by one vehicle; it keeps the same households under every plan. With $R_b$ the on-time share of block $b$,
+the \emph{neighbourhood gap} is $\max_b R_b-\min_b R_b$, the range measure from the equity
+literature~\cite{marsh1994equity}. We also report the worst point $\min_i p_i$, the gap between the first and the
+last point of routes, the mean minutes late $\E[\max(0,B_i-a_i-W)]$, and the \emph{promise shift}: the mean of
+$a_i+W/2-\tilde{A}_i$, where $\tilde{A}_i$ is the median arrival. A positive promise shift means slots are
+announced later than the typical arrival, which is the price of reliability. Operational measures are distance,
+the heaviest vehicle load, and the share of visits after 11:00.

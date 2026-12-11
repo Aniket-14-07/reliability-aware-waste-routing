@@ -4,3 +4,16 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .DS_Store
+
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/__pycache__/
+paper/build_docx/
+paper/Reliable_Waste_Collection_Slots_Draft_v2.pdf

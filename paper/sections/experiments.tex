@@ -1,0 +1,31 @@
+\section{Experimental Design}
+\label{sec:experiments}
+
+\subsection{Monte Carlo Testing}
+Plans are evaluated by replaying simulated days. Slots are set from TRAIN days and scored only on separate TEST days
+drawn with a different random seed, so no rule sees the days on which it is judged. All plans are scored on the
+\emph{same} test days, and vehicle $v$ of every plan receives the same start delay and vehicle-day factor (common
+random numbers), so differences between models are paired. The real wards use 500 TRAIN and 2,000 TEST days. Each
+synthetic ward uses 300 TRAIN and 1,000 TEST days.
+
+\subsection{Real Wards}
+The two wards are planned separately, each with its own fleet and depot (Section~\ref{sec:problem}). All slot
+rules are applied to both routing designs, so the effect of routes and the effect of slots can be separated.
+Confidence intervals for the on-time share are computed across test days.
+
+\subsection{Synthetic Wards}
+Two real wards cannot show whether results hold for other wards, so we generated 30 synthetic wards. Each has 12
+blocks resampled from the 20 blocks of the 2017 microplan of former ward 40~\cite{bbmp2017microplan}, keeping
+each block's households (530--2,305) and road length (6.2--24.4~km) together. Blocks are laid out on a jittered
+grid with the real road density (22~km of collection street per km$^2$). Points are placed one per 2.5~km of road
+(at least two per block), and travel follows the relation fitted on the real network
+(Table~\ref{tab:data}). The status-quo design keeps one vehicle per block, as in the microplan; the balanced design
+re-partitions the same points. Results are averaged across wards with 95\% $t$-intervals, and models are compared
+with paired $t$-tests across the 30 wards.
+
+\subsection{Sensitivity Analysis and Verification}
+Nine one-at-a-time changes to the real-ward base case test the assumptions that lack data: start delay $U=30$ or
+$90$ minutes; service CVs halved or increased by half; traffic variability doubled; slot width $W=30$ or $90$
+minutes; a fleet norm of 750 households per vehicle; and the depot moved to the farthest point. With two wards this
+gives 20 ward--scenario cases including the base case. The routing code was checked against exhaustive enumeration
+on 41 small instances; OR-Tools returned the exact optimum (or correctly reported infeasibility) in all of them.

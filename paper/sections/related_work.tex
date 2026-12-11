@@ -1,0 +1,70 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Promised and Self-Imposed Time Windows}
+In the classical vehicle routing problem with time windows the windows are inputs set by customers. In many
+services the provider sets them instead. Spliet and Gabor~\cite{spliet2015twavrp} introduced the time window
+assignment vehicle routing problem: windows are fixed before demand is known and routes must respect them once it
+is revealed, with expected travel cost as the objective; a discrete variant chooses each window from a candidate
+set~\cite{spliet2015discrete}. Jabali et al.~\cite{jabali2015sitw} called windows that a carrier quotes and then
+strives to respect \emph{self-imposed}, and showed how time buffers protect them against travel-time disruptions.
+Vareias et al.~\cite{vareias2019reliability} assessed customer service reliability of such windows under
+stochastic travel times. Hoogeboom et al.~\cite{hoogeboom2021robust} set routes and windows jointly to minimise
+the risk of violating windows under uncertain travel and service times, while bounding expected travel time.
+Related streams study which delivery slots to offer in attended home delivery~\cite{agatz2011timeslot}, how to
+estimate arrival times to quote to customers~\cite{ulmer2019cable}, and how to choose reliable yet narrow service
+windows when routing is decided separately~\cite{ulmer2024optimal}. Our published collection slots are
+self-imposed windows of this kind. The difference is the setting: a public service that every household receives
+daily, where reliability should not depend on a household's position in a route.
+
+\subsection{Stochastic Vehicle Routing}
+Stochastic vehicle routing has a long history~\cite{gendreau1996svrp,oyola2018review}. Laporte et
+al.~\cite{laporte1992stt} treated stochastic service and travel times with a penalty on route duration. Later work
+priced early and late arrivals under soft windows~\cite{tas2013soft}, imposed chance constraints that guarantee a
+service level at each customer~\cite{ehmke2015service}, and handled hard windows with stochastic service
+times~\cite{errico2018hard}. These models change the \emph{routes} to protect given windows. We keep routing
+simple and put the uncertainty into how the \emph{windows} are set, because in our setting service time is
+dominant: about 46 minutes per collection point against a few minutes of driving between points.
+
+\subsection{Waste Collection Routing}
+Reviews of waste-collection routing~\cite{belien2014msw,hess2024survey} cover node and arc routing, intermediate
+facilities, uncertain waste quantities and personnel aspects. Kim et al.~\cite{kim2006wcvrptw} solved a real waste
+collection problem with time windows, disposal trips and workload balance; Nuortio et
+al.~\cite{nuortio2006waste} planned routes under stochastic waste accumulation. Indian studies minimise route
+length or cost: Das and Bhattacharyya~\cite{das2015kolkata} with a mixed-integer model and heuristic, Kala and
+Sodhi~\cite{kala2023delhi} for ward-wise truck routing in South Delhi, and Priyadarshi et
+al.~\cite{priyadarshi2023dynamic} with dynamic re-routing of smart-bin collection in Chandigarh. In the work we
+found, the reliability of a collection time promised to residents is not the objective.
+
+\subsection{Equity in Public Services and Routing}
+Equity has a long tradition in public facility location~\cite{marsh1994equity} and in operational research more
+broadly~\cite{karsu2015inequity}. In routing, most work balances \emph{workload} across vehicles or
+crews~\cite{matl2018equity}. Huang et al.~\cite{huang2012relief} studied equity of \emph{arrival times} among aid
+recipients in relief routing. We measure equity on the residents' side, as the spread of on-time reliability across
+neighbourhoods and route positions, and treat workload balance as one lever for it.
+
+Table~\ref{tab:lit} positions the closest studies. To our knowledge this is the first study of published collection
+slots for a municipal service that combines start-delay, service and traffic uncertainty, neighbourhood equity
+and a calibrated intra-day update.
+
+\begin{table}[t]
+\caption{Closest Studies and This Paper}
+\label{tab:lit}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.55cm}L{2.05cm}L{1.75cm}L{2.25cm}@{}}
+\toprule
+Study & Decision & Uncertainty & Measure \\
+\midrule
+\cite{spliet2015twavrp} & Windows, then routes & Demand & Expected cost \\
+\cite{jabali2015sitw} & Routes, windows, buffers & Travel disruptions & Cost and service \\
+\cite{vareias2019reliability} & Routes, windows & Travel & Service reliability \\
+\cite{ehmke2015service} & Routes & Travel & Service level (chance constr.) \\
+\cite{hoogeboom2021robust} & Routes, windows & Travel, service & Violation risk \\
+\cite{ulmer2024optimal} & Windows (routes given) & Arrival time & Reliability vs width \\
+\cite{kala2023delhi,das2015kolkata} & Waste routes (India) & -- & Distance / cost \\
+This paper & Routes, public slots, 08:00 update & Start, service, travel & Reliability and its spread \\
+\bottomrule
+\end{tabular}
+\end{table}
