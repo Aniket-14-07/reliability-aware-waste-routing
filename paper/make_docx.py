@@ -186,14 +186,14 @@ def style_docx(path):
     # author block right after the title
     title = d.paragraphs[0]
     anchor = title._p
-    for line in reversed(["Aniket Agarwal, Abel Mathews, Aliya Zuha, Vinay K",
-                          "[TO FILL: Department], CHRIST (Deemed to be University), Bengaluru, India",
-                          "First draft, 10 December 2026 (single-column review copy of the IEEE-format PDF)"]):
+    for line in reversed(["Abel Mathews\u00b9, Aliya Zuha\u00b2, Aniket Agarwal\u00b3, Dr Vinay K\u2074",
+                          "\u00b9,\u00b2,\u00b3Masters in Data Science, \u2074Assistant Professor",
+                          "Department of Computer Science, CHRIST University, Bengaluru, India"]):
         new = d.add_paragraph(line)
         new.alignment = WD_ALIGN_PARAGRAPH.CENTER
         for r in new.runs:
             r.font.name = "Times New Roman"; r.font.size = Pt(10.5)
-            r.italic = line.startswith("First draft")
+            r.italic = not line.startswith("Abel")
         anchor.addnext(new._p)
     # highlight placeholders in red (from "[TO FILL" to the closing bracket)
     for p in d.paragraphs:

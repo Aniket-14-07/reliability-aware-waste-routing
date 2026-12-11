@@ -3,7 +3,7 @@
 
 \subsection{Study Area and Data}
 The case study covers two adjacent wards in the west of Bengaluru under the 2025 delimitation of the Greater
-Bengaluru Authority: Nagasandra and Dodda Bidarakallu~\cite{opencity2025wards}. Fig.~\ref{fig:map} shows the
+Bengaluru Authority: Nagasandra and Dodda Bidarakallu~\cite{opencity2025wards}. Figure~\ref{fig:map} shows the
 area. The drivable road network was taken from OpenStreetMap~\cite{osm} with OSMnx~\cite{boeing2017osmnx}
 (5,901 nodes and 14,837 directed edges, including a 500~m buffer). Streets with house frontage were grouped into
 60 \emph{collection points}, 30 per ward, by length-weighted $k$-means on street-segment midpoints. Each point is
@@ -49,8 +49,8 @@ Households per vehicle block: 20 blocks, 530--2,305 (mean 1,147, CV 0.38) & Ward
 Shift 06:30--11:00 & Municipal scope of work & Sourced \\
 Planning norm 750--1,000 households per vehicle & \cite{dh2026norm}; microplans & Sourced \\
 Travel min $=0.69+4.64\times$ straight-line km ($R^2=0.82$); detour 1.40 & Fitted on real network & Derived \\
-Start delay, service and traffic variability & No public data (no GPS) & Assumed; Table~\ref{tab:sens} \\
-Depot location & Not public & Placeholder; Table~\ref{tab:sens} \\
+Start delay, service and traffic variability & No public data (no GPS) & Assumed; Sec.~\ref{sec:res-sens} \\
+Depot location & Not public & Placeholder; Sec.~\ref{sec:res-sens} \\
 \bottomrule
 \end{tabular}
 \end{table}
