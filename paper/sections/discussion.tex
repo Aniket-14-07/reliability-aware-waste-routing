@@ -15,7 +15,7 @@ than the typical arrival, and late-route households may wait for the vehicle.
 Choosing a common target rather than maximising the average is a deliberate equity choice in the sense of
 Rawls-type criteria in operational research~\cite{karsu2015inequity}. Our code also contains an alternative that
 centres slots on the median forecast and updates them at 08:00. On the real wards it reaches a higher average
-on-time share (0.93) but leaves first-to-last gaps of 0.08--0.11, against 0.00--0.02 for Model C. A city that
+on-time share (0.92--0.94) but leaves first-to-last gaps of 0.07--0.10, against 0.00--0.02 for Model C. A city that
 publishes times to all residents should prefer the equal promise.
 
 \subsection{Recommendations}
@@ -24,8 +24,8 @@ publishes times to all residents should prefer the equal promise.
 single source of broken promises.
 \item \emph{Set each slot end at a common reliability target} computed from simulated or recorded arrivals.
 This makes reliability equal across neighbourhoods and robust to narrow slots and long delays.
-\item \emph{Cap the workload per vehicle} to finish collection by 11:00. In our data this halves late visits and cuts
-the heaviest load by a third for about 1~km of extra driving per ward.
+\item \emph{Cap the workload per vehicle} to finish collection by 11:00. In our data this more than halves late visits and
+cuts the heaviest load by a third for at most about 1~km of extra driving per ward.
 \item \emph{Re-announce once at mid-morning only with a calibrated forecast.} Calibrated on past days, the update
 adds a little reliability and earlier promises; an uncalibrated update makes promises worse.
 \item \emph{Use a simple expected-value timetable only when variability is low or slots are wide}, and check that
@@ -42,6 +42,6 @@ workloads. The depot is a placeholder. Each collection point aggregates the stre
 real street-level timetable would be finer. We assume that residents are ready at the slot start and that vehicles
 wait for it, and we do not model disposal trips or how residents adapt to published times. Random factors are
 independent, which may understate days on which everything goes wrong together. The 90\% target is a policy
-parameter; another target trades reliability against later promises. Balanced routes come from time-limited
-heuristic runs and differ slightly between runs (about 0.001 in on-time share). Finally, conformal calibration
+parameter; another target trades reliability against later promises. Routes come from a heuristic with a fixed
+search budget: they are reproducible exactly but not guaranteed to be optimal. Finally, conformal calibration
 assumes that test days resemble the training days; after a change in operations the offsets must be recomputed.

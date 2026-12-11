@@ -18,9 +18,9 @@ Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common 
 
 **Paper first draft (2026-12-10):** `paper/main.pdf` (sources in `paper/`, literature notes in `docs/literature_review.md`).
 
-## Final results (2026-12-03) - paper tables and figures in `results/paper/`
+## Final results (2026-12-11, deterministic solver D34) - paper tables and figures in `results/paper/`
 
-`results/paper/tables.md` has all four tables; `python -m experiments.build_paper` regenerates them.
+`results/paper/tables.md` has all tables; `bash reproduce.sh` regenerates every number from scratch.
 
 **30 synthetic wards, 60-min slots (mean, paired 95% CI across wards):**
 
@@ -28,18 +28,19 @@ Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common 
 |---|---|---|---|---|---|
 | Model A | 0.607 | 0.144 | 0.48 | -23 min (too early) | 9.4% |
 | A+ (check) | 0.883 | 0.121 | 0.71 | +1 min | 9.4% |
-| Model B | 0.905 | **0.048** | **0.85** | +7 min | 4.3% |
-| Model C | **0.912** | 0.052 | 0.83 | +5 min | 4.3% |
+| Model B | 0.906 | **0.049** | **0.85** | +6.5 min | 4.1% |
+| Model C | **0.912** | 0.052 | 0.83 | +4.4 min | 4.1% |
 
-- B vs A: +29.9 pts on time, gap -0.096, worst point +0.38 (better in 30/30 wards). B vs A+: +2.3 pts, gap -0.074 (29-30/30 wards).
-- C vs B: +0.6 pts on time (27/30 wards, p < 0.001) and promises 2.2 min earlier; gap unchanged (p = 0.24); worst point -2.4 pts. The update helps the average and the promise time, not equity.
-- Balanced workloads cost +1.1 km per ward and cut the heaviest load from ~1,808 to ~1,178 households.
+- B vs A: +29.9 pts on time, gap -0.094, worst point +0.38 (better in 30/30 wards). B vs A+: +2.3 pts (29/30), gap -0.072 (30/30).
+- C vs B: +0.7 pts on time (29/30 wards, p < 0.001) and promises 2.1 min earlier; gap unchanged (p = 0.36); worst point -2.6 pts. The update helps the average and the promise time, not equity.
+- Balanced workloads cost +0.66 km per ward (1.4%) and cut the heaviest load from ~1,808 to ~1,178 households.
+- The slot rule, not the routes, drives reliability and equity: Bq90 on status-quo blocks gives 0.905 / gap 0.050.
 
-**Real wards (2,000 test days):** Dodda Bidarakallu A 0.625 / A+ 0.902 / B 0.904 / C 0.918; Nagasandra 0.613 / 0.897 / 0.901 / 0.913. Model C has a first-vs-last-stop gap of 0.00-0.02 (A+ 0.15-0.17, A 0.35-0.41).
+**Real wards (2,000 test days):** Dodda Bidarakallu A 0.625 / A+ 0.902 / B 0.908 / C 0.923; Nagasandra 0.611 / 0.899 / 0.907 / 0.914. Model C has a first-vs-last-stop gap of 0.00-0.02 (A+ 0.15-0.17, A 0.35-0.42).
 
-**Sensitivity (10 scenarios x 2 wards = 20 cases):** C has the highest on-time share in 14/20. A+ wins the other 6, all EASY cases (service variability x0.5, 90-min slots, 750-HH fleet norm), where it reaches 0.93-0.96 while B and C stay near their 90% target. B and C stay between 0.886 and 0.937 in every case; A+ ranges 0.72-0.96 and falls to 0.72 with 30-min slots and 0.81 with 90-min start delays. Model B/C are a reliability *target*, not a maximiser.
+**Sensitivity (10 scenarios x 2 wards = 20 cases):** C has the highest on-time share in 14/20. A+ wins the other 6, all EASY cases (service variability x0.5, 90-min slots, 750-HH fleet norm), where it reaches 0.93-0.96 while B and C stay near their 90% target. B and C stay between 0.891 and 0.937 in every case; A+ ranges 0.72-0.96 and falls to 0.72 with 30-min slots and 0.81 with 90-min start delays. Model B/C are a reliability *target*, not a maximiser.
 
-**Model C method note (D28):** the 08:00 re-forecast is calibrated on held-out TRAIN days (split conformal, per route and per number of points ahead). Without calibration, the update lowered reliability (0.84 vs 0.91), because the forecast's spread ignores the error in the truck's estimated slowdown.
+**Model C method note (D28/D31):** the 08:00 re-forecast is calibrated on held-out TRAIN days (split conformal, per route and per number of points ahead). Without calibration the update lowers reliability on all 30 synthetic wards (0.858 vs 0.906 static; re-announced slots kept 72% vs 89% calibrated), because the forecast's spread ignores the error in the truck's estimated slowdown.
 
 > **Data honesty.** Every parameter is labelled OBSERVED / SOURCED / DERIVED / ASSUMED in `data/config/real_area.json`. Road network and ward boundaries are OBSERVED. Window and fleet norm are SOURCED. Point placement and demand are DERIVED. Speeds, household size and service time are ASSUMED until calibrated. Traffic randomness is SYNTHETIC. The depot is a PLACEHOLDER until `data/raw/facilities.json` is filled. No result here describes actual GBA/BBMP collection performance.
 
@@ -58,13 +59,26 @@ Monte Carlo is the **testing method** (1,000-2,000 held-out random days, common 
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q              # 61 tests should pass (~70 s)
-python -m experiments.run_toy    # M1 table -> results/tables/toy_m1.csv
-python -m experiments.run_m2     # M2 (~4 min): solver check, real instance, map, stress test
-python -m experiments.run_m3     # (~20 min) real wards, 6 slot policies x 2 route designs, sensitivity
-python -m experiments.run_mc 30  # (~12 min) Monte Carlo over 30 synthetic wards
+bash reproduce.sh                # EVERYTHING in the paper, from scratch (~1 h); add --paper to rebuild PDF + Word
+# or step by step:
+python -m pytest -q              # 62 tests should pass (~70 s)
+python -m experiments.run_m3     # (~25 min) real wards, 6 slot policies x 2 route designs, sensitivity
+rm -f results/tables/mc_per_ward.csv   # run_mc RESUMES from this file - delete it for a true re-run
+python -m experiments.run_mc 30  # (~20 min) Monte Carlo over 30 synthetic wards
 python -m experiments.analyse_mc # all-policy summary tables + figures
-python -m experiments.build_paper # paper tables 1-4 + figures 1-4 -> results/paper/
+python -m experiments.calibration_check  # (~15 min) raw vs calibrated 08:00 update, 30 wards
+python -m experiments.build_paper # paper tables -> results/paper/tables.md
+python -m paper.make_figures     # paper figures -> paper/figs/
+```
+
+**Reproducibility (D34, 2026-12-11).** Results are identical on every re-run and every machine with the pinned
+packages: OR-Tools first builds a feasible plan, then improves it for a fixed 1,000 solutions instead of a fixed
+time (a time limit made balanced routes depend on machine speed). Random days use fixed seeds. Verified by a fresh
+clone + clean virtual environment re-run.
+
+```bash
+python -m experiments.run_toy    # M1 table -> results/tables/toy_m1.csv
+python -m experiments.run_m2     # M2 (~4 min): solver comparison (uses the legacy time-limited search on purpose)
 ```
 
 ## Earlier milestones (kept for the record; numbers superseded by the final results above)

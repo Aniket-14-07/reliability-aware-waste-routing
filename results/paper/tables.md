@@ -24,21 +24,21 @@ Model A = current practice (distance-first routes / microplan blocks + timetable
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Dodda Bidarakallu | 8 | Model A | 0.625 | 0.006 | 0.491 | 0.931 | 0.578 | 0.353 | 8.080 | -22.300 | 0.000 | 37.750 |
 | Dodda Bidarakallu | 8 | A+ (check) | 0.902 | 0.004 | 0.800 | 0.993 | 0.849 | 0.145 | 1.610 | 0.900 | 0.000 | 37.750 |
-| Dodda Bidarakallu | 8 | Model B | 0.903 | 0.004 | 0.879 | 0.922 | 0.895 | 0.027 | 1.070 | 1.900 | 0.000 | 38.720 |
-| Dodda Bidarakallu | 8 | Model C | 0.918 | 0.003 | 0.881 | 0.922 | 0.922 | 0.000 | 0.770 | 2.000 | 6.900 | 38.720 |
-| Nagasandra | 7 | Model A | 0.613 | 0.006 | 0.491 | 0.936 | 0.524 | 0.412 | 8.430 | -23.100 | 0.000 | 25.360 |
-| Nagasandra | 7 | A+ (check) | 0.896 | 0.004 | 0.786 | 0.993 | 0.822 | 0.172 | 1.740 | 0.800 | 0.000 | 25.360 |
-| Nagasandra | 7 | Model B | 0.901 | 0.004 | 0.873 | 0.929 | 0.891 | 0.038 | 1.200 | 2.300 | 0.000 | 25.900 |
-| Nagasandra | 7 | Model C | 0.913 | 0.003 | 0.873 | 0.929 | 0.913 | 0.016 | 0.900 | 2.300 | 7.400 | 25.900 |
+| Dodda Bidarakallu | 8 | Model B | 0.908 | 0.004 | 0.878 | 0.935 | 0.899 | 0.036 | 1.010 | 2.100 | 0.000 | 38.770 |
+| Dodda Bidarakallu | 8 | Model C | 0.923 | 0.003 | 0.878 | 0.935 | 0.933 | 0.002 | 0.700 | 2.500 | 6.300 | 38.770 |
+| Nagasandra | 7 | Model A | 0.611 | 0.006 | 0.491 | 0.937 | 0.521 | 0.416 | 8.370 | -22.800 | 0.000 | 25.410 |
+| Nagasandra | 7 | A+ (check) | 0.899 | 0.004 | 0.786 | 0.994 | 0.822 | 0.171 | 1.660 | 1.100 | 0.000 | 25.410 |
+| Nagasandra | 7 | Model B | 0.907 | 0.004 | 0.881 | 0.933 | 0.901 | 0.033 | 1.160 | 3.300 | 0.000 | 26.530 |
+| Nagasandra | 7 | Model C | 0.914 | 0.003 | 0.881 | 0.933 | 0.917 | 0.017 | 0.970 | 2.600 | 7.300 | 26.530 |
 
 Paired differences in on-time share (same test days):
 
 | ward | routes | difference | mean | ci95 |
 |---|---|---|---|---|
-| Dodda Bidarakallu | balanced | Cq90-Bq90 | 0.0147 | 0.0015 |
+| Dodda Bidarakallu | balanced | Cq90-Bq90 | 0.0151 | 0.0014 |
 | Dodda Bidarakallu | distance-first | Cq90-Bq90 | 0.0143 | 0.0018 |
-| Nagasandra | balanced | Cq90-Bq90 | 0.0122 | 0.0015 |
-| Nagasandra | distance-first | Cq90-Bq90 | 0.0052 | 0.0018 |
+| Nagasandra | balanced | Cq90-Bq90 | 0.0077 | 0.0013 |
+| Nagasandra | distance-first | Cq90-Bq90 | 0.0028 | 0.0017 |
 
 ## Table 3. Thirty synthetic wards (60-min slots; mean and 95% CI across wards)
 
@@ -46,8 +46,8 @@ Paired differences in on-time share (same test days):
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Model A | status quo | A | 0.607 | 0.004 | 0.144 | 0.013 | 0.477 | -23.224 | 0.094 | 1808.400 | 47.400 | 0.000 |
 | A+ (check) | status quo | A+ | 0.883 | 0.004 | 0.121 | 0.011 | 0.714 | 1.017 | 0.094 | 1808.400 | 47.400 | 0.000 |
-| Model B | balanced | Bq90 | 0.905 | 0.002 | 0.048 | 0.005 | 0.854 | 6.780 | 0.043 | 1178.267 | 48.549 | 0.000 |
-| Model C | balanced | Cq90 | 0.912 | 0.002 | 0.052 | 0.006 | 0.830 | 4.572 | 0.043 | 1178.267 | 48.549 | 21.786 |
+| Model B | balanced | Bq90 | 0.906 | 0.002 | 0.049 | 0.006 | 0.854 | 6.519 | 0.041 | 1177.800 | 48.059 | 0.000 |
+| Model C | balanced | Cq90 | 0.912 | 0.002 | 0.052 | 0.005 | 0.829 | 4.397 | 0.041 | 1177.800 | 48.059 | 21.352 |
 
 Paired comparisons (same ward, same days); 'wards_improved' counts wards where the second-named model is better:
 
@@ -58,50 +58,50 @@ Paired comparisons (same ward, same days); 'wards_improved' counts wards where t
 | A+ (check) - Model A | worst_point | 0.2373 | 0.0111 | 0.0000 | 30 | 30 |
 | A+ (check) - Model A | promise_shift_min | 24.2408 | 0.2364 | 0.0000 | 30 | 0 |
 | A+ (check) - Model A | visits_after_11 | 0.0000 | 0.0000 | nan | 30 | 0 |
-| Model B - Model A | on_time | 0.2985 | 0.0037 | 0.0000 | 30 | 30 |
-| Model B - Model A | nbhd_gap | -0.0960 | 0.0130 | 0.0000 | 30 | 30 |
-| Model B - Model A | worst_point | 0.3775 | 0.0046 | 0.0000 | 30 | 30 |
-| Model B - Model A | promise_shift_min | 30.0032 | 0.9519 | 0.0000 | 30 | 0 |
-| Model B - Model A | visits_after_11 | -0.0514 | 0.0106 | 0.0000 | 30 | 30 |
-| Model B - A+ (check) | on_time | 0.0226 | 0.0046 | 0.0000 | 30 | 29 |
-| Model B - A+ (check) | nbhd_gap | -0.0737 | 0.0123 | 0.0000 | 30 | 30 |
-| Model B - A+ (check) | worst_point | 0.1401 | 0.0132 | 0.0000 | 30 | 30 |
-| Model B - A+ (check) | promise_shift_min | 5.7624 | 0.8573 | 0.0000 | 30 | 0 |
-| Model B - A+ (check) | visits_after_11 | -0.0514 | 0.0106 | 0.0000 | 30 | 30 |
-| Model C - Model B | on_time | 0.0063 | 0.0020 | 0.0000 | 30 | 27 |
-| Model C - Model B | nbhd_gap | 0.0039 | 0.0066 | 0.2400 | 30 | 14 |
-| Model C - Model B | worst_point | -0.0241 | 0.0109 | 0.0001 | 30 | 5 |
-| Model C - Model B | promise_shift_min | -2.2071 | 0.4921 | 0.0000 | 30 | 29 |
+| Model B - Model A | on_time | 0.2987 | 0.0039 | 0.0000 | 30 | 30 |
+| Model B - Model A | nbhd_gap | -0.0943 | 0.0124 | 0.0000 | 30 | 30 |
+| Model B - Model A | worst_point | 0.3773 | 0.0053 | 0.0000 | 30 | 30 |
+| Model B - Model A | promise_shift_min | 29.7424 | 0.8871 | 0.0000 | 30 | 0 |
+| Model B - Model A | visits_after_11 | -0.0530 | 0.0105 | 0.0000 | 30 | 30 |
+| Model B - A+ (check) | on_time | 0.0228 | 0.0046 | 0.0000 | 30 | 29 |
+| Model B - A+ (check) | nbhd_gap | -0.0719 | 0.0121 | 0.0000 | 30 | 30 |
+| Model B - A+ (check) | worst_point | 0.1400 | 0.0134 | 0.0000 | 30 | 30 |
+| Model B - A+ (check) | promise_shift_min | 5.5016 | 0.8139 | 0.0000 | 30 | 0 |
+| Model B - A+ (check) | visits_after_11 | -0.0530 | 0.0105 | 0.0000 | 30 | 30 |
+| Model C - Model B | on_time | 0.0068 | 0.0018 | 0.0000 | 30 | 29 |
+| Model C - Model B | nbhd_gap | 0.0028 | 0.0061 | 0.3600 | 30 | 13 |
+| Model C - Model B | worst_point | -0.0255 | 0.0101 | 0.0000 | 30 | 4 |
+| Model C - Model B | promise_shift_min | -2.1219 | 0.4297 | 0.0000 | 30 | 29 |
 | Model C - Model B | visits_after_11 | 0.0000 | 0.0000 | nan | 30 | 0 |
-| Model C - Model A | on_time | 0.3048 | 0.0038 | 0.0000 | 30 | 30 |
-| Model C - Model A | nbhd_gap | -0.0921 | 0.0133 | 0.0000 | 30 | 29 |
-| Model C - Model A | worst_point | 0.3533 | 0.0112 | 0.0000 | 30 | 30 |
-| Model C - Model A | promise_shift_min | 27.7961 | 0.6081 | 0.0000 | 30 | 0 |
-| Model C - Model A | visits_after_11 | -0.0514 | 0.0106 | 0.0000 | 30 | 30 |
+| Model C - Model A | on_time | 0.3054 | 0.0039 | 0.0000 | 30 | 30 |
+| Model C - Model A | nbhd_gap | -0.0915 | 0.0128 | 0.0000 | 30 | 30 |
+| Model C - Model A | worst_point | 0.3518 | 0.0088 | 0.0000 | 30 | 30 |
+| Model C - Model A | promise_shift_min | 27.6205 | 0.5951 | 0.0000 | 30 | 0 |
+| Model C - Model A | visits_after_11 | -0.0530 | 0.0105 | 0.0000 | 30 | 30 |
 
 ## Table 4. Sensitivity, real wards (on-time share; one change at a time)
 
 | scenario | ward | Model A | A+ (check) | Model B | Model C | best |
 |---|---|---|---|---|---|---|
-| base | Dodda Bidarakallu | 0.625 | 0.902 | 0.903 | 0.918 | Model C |
-| base | Nagasandra | 0.613 | 0.896 | 0.901 | 0.913 | Model C |
-| start delay U=30 | Dodda Bidarakallu | 0.834 | 0.930 | 0.922 | 0.937 | Model C |
-| start delay U=30 | Nagasandra | 0.829 | 0.926 | 0.919 | 0.935 | Model C |
-| start delay U=90 | Dodda Bidarakallu | 0.420 | 0.814 | 0.894 | 0.909 | Model C |
-| start delay U=90 | Nagasandra | 0.415 | 0.814 | 0.892 | 0.905 | Model C |
-| service CV x0.5 | Dodda Bidarakallu | 0.616 | 0.948 | 0.904 | 0.916 | A+ (check) |
-| service CV x0.5 | Nagasandra | 0.603 | 0.945 | 0.901 | 0.912 | A+ (check) |
-| service CV x1.5 | Dodda Bidarakallu | 0.638 | 0.868 | 0.901 | 0.916 | Model C |
-| service CV x1.5 | Nagasandra | 0.631 | 0.863 | 0.901 | 0.911 | Model C |
-| traffic x2 | Dodda Bidarakallu | 0.625 | 0.897 | 0.903 | 0.920 | Model C |
-| traffic x2 | Nagasandra | 0.614 | 0.894 | 0.902 | 0.914 | Model C |
-| slot width 30 | Dodda Bidarakallu | 0.337 | 0.720 | 0.889 | 0.900 | Model C |
-| slot width 30 | Nagasandra | 0.340 | 0.721 | 0.886 | 0.899 | Model C |
-| slot width 90 | Dodda Bidarakallu | 0.795 | 0.960 | 0.924 | 0.932 | A+ (check) |
-| slot width 90 | Nagasandra | 0.788 | 0.957 | 0.918 | 0.931 | A+ (check) |
-| fleet norm 750 HH | Dodda Bidarakallu | 0.646 | 0.931 | 0.906 | 0.921 | A+ (check) |
+| base | Dodda Bidarakallu | 0.625 | 0.902 | 0.908 | 0.923 | Model C |
+| base | Nagasandra | 0.611 | 0.899 | 0.907 | 0.914 | Model C |
+| start delay U=30 | Dodda Bidarakallu | 0.834 | 0.930 | 0.925 | 0.937 | Model C |
+| start delay U=30 | Nagasandra | 0.832 | 0.929 | 0.922 | 0.936 | Model C |
+| start delay U=90 | Dodda Bidarakallu | 0.420 | 0.814 | 0.895 | 0.911 | Model C |
+| start delay U=90 | Nagasandra | 0.413 | 0.812 | 0.896 | 0.906 | Model C |
+| service CV x0.5 | Dodda Bidarakallu | 0.616 | 0.948 | 0.908 | 0.921 | A+ (check) |
+| service CV x0.5 | Nagasandra | 0.603 | 0.946 | 0.906 | 0.916 | A+ (check) |
+| service CV x1.5 | Dodda Bidarakallu | 0.638 | 0.868 | 0.907 | 0.920 | Model C |
+| service CV x1.5 | Nagasandra | 0.627 | 0.866 | 0.908 | 0.914 | Model C |
+| traffic x2 | Dodda Bidarakallu | 0.625 | 0.897 | 0.907 | 0.923 | Model C |
+| traffic x2 | Nagasandra | 0.611 | 0.897 | 0.907 | 0.916 | Model C |
+| slot width 30 | Dodda Bidarakallu | 0.337 | 0.720 | 0.892 | 0.901 | Model C |
+| slot width 30 | Nagasandra | 0.336 | 0.720 | 0.891 | 0.895 | Model C |
+| slot width 90 | Dodda Bidarakallu | 0.795 | 0.960 | 0.926 | 0.934 | A+ (check) |
+| slot width 90 | Nagasandra | 0.791 | 0.959 | 0.922 | 0.932 | A+ (check) |
+| fleet norm 750 HH | Dodda Bidarakallu | 0.641 | 0.926 | 0.905 | 0.918 | A+ (check) |
 | fleet norm 750 HH | Nagasandra | 0.651 | 0.927 | 0.911 | 0.918 | A+ (check) |
-| depot at farthest point | Dodda Bidarakallu | 0.592 | 0.896 | 0.895 | 0.907 | Model C |
-| depot at farthest point | Nagasandra | 0.621 | 0.898 | 0.909 | 0.921 | Model C |
+| depot at farthest point | Dodda Bidarakallu | 0.592 | 0.895 | 0.898 | 0.911 | Model C |
+| depot at farthest point | Nagasandra | 0.621 | 0.898 | 0.911 | 0.923 | Model C |
 
 Best model across 20 ward x scenario cases: {'Model C': 14, 'A+ (check)': 6}

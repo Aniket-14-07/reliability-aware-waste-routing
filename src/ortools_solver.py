@@ -15,6 +15,8 @@ optimum (tests/test_ortools.py). On real instances no exact optimum is available
 report stability across time limits / search strategies instead (experiments/run_m2_verify.py).
 """
 import math
+import time
+import warnings
 
 import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
@@ -30,9 +32,22 @@ def _int_matrix(m, scale, up=False):
     return f(np.asarray(m) * scale).astype(np.int64)
 
 
-def solve_model_a(inst, time_limit_s=10, first_solution="PATH_CHEAPEST_ARC",
-                  metaheuristic="GUIDED_LOCAL_SEARCH", time_window_end=None, span_m_per_min=0):
+# Reproducibility (decision D34): the search stops after a fixed number of solutions, not after a fixed
+# time, so every machine gets the same routes. The time limit is only a safety cap; if it is ever hit the
+# result would depend on machine speed, so a warning is printed.
+SOLUTION_LIMIT = 1000
+TIME_CAP_S = 600
+FIRST_SOLUTION_CAP_S = 60   # 'no feasible plan' if the first-solution heuristic finds none in 60 s
+
+
+def solve_model_a(inst, time_limit_s=None, first_solution="PATH_CHEAPEST_ARC",
+                  metaheuristic="GUIDED_LOCAL_SEARCH", time_window_end=None, span_m_per_min=0,
+                  solution_limit=None):
     """Return (plan, info). plan = list of routes (stop ids), or None if no feasible plan found.
+
+    Deterministic by default: stops after `solution_limit` (default SOLUTION_LIMIT) solutions.
+    time_limit_s: now only raises the safety cap (never below TIME_CAP_S).
+    solution_limit=0: legacy time-limited search (not reproducible across machines; run_m2 only).
 
     time_window_end: optional array overriding inst.win_end (used later by Model B's buffered windows).
     """
@@ -92,9 +107,28 @@ def solve_model_a(inst, time_limit_s=10, first_solution="PATH_CHEAPEST_ARC",
     params = pywrapcp.DefaultRoutingSearchParameters()
     params.first_solution_strategy = getattr(routing_enums_pb2.FirstSolutionStrategy, first_solution)
     params.local_search_metaheuristic = getattr(routing_enums_pb2.LocalSearchMetaheuristic, metaheuristic)
-    params.time_limit.FromSeconds(int(time_limit_s))
-
-    sol = routing.SolveWithParameters(params)
+    if solution_limit == 0:                      # legacy time-limited search (run_m2 solver comparison only)
+        params.time_limit.FromSeconds(int(time_limit_s or 10))
+        sol = routing.SolveWithParameters(params)
+    else:
+        # step 1: is there any feasible plan? (first-solution heuristic only, time-capped). An infeasible
+        # fleet never produces a solution, so without this the budget below would run to the safety cap.
+        first = pywrapcp.DefaultRoutingSearchParameters()
+        first.CopyFrom(params)
+        first.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GREEDY_DESCENT
+        first.solution_limit = 1
+        first.time_limit.FromSeconds(FIRST_SOLUTION_CAP_S)
+        sol = routing.SolveWithParameters(first)
+        if sol is not None:
+            # step 2: improve from that plan with a fixed number of solutions (same result on any machine)
+            params.solution_limit = int(solution_limit or SOLUTION_LIMIT)
+            cap = max(TIME_CAP_S, int(time_limit_s or 0))
+            params.time_limit.FromSeconds(cap)
+            t0 = time.time()
+            sol = routing.SolveFromAssignmentWithParameters(sol, params)
+            if time.time() - t0 >= 0.98 * cap:
+                warnings.warn(f"OR-Tools hit the {cap} s safety cap before {params.solution_limit} "
+                              "solutions: routes may differ between machines.")
     if sol is None:
         return None, {"status": "NO SOLUTION FOUND"}
 

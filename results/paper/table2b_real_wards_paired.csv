@@ -1,5 +1,5 @@
 ward,routes,difference,mean,ci95
-Dodda Bidarakallu,balanced,Cq90-Bq90,0.0147,0.0015
+Dodda Bidarakallu,balanced,Cq90-Bq90,0.0151,0.0014
 Dodda Bidarakallu,distance-first,Cq90-Bq90,0.0143,0.0018
-Nagasandra,balanced,Cq90-Bq90,0.0122,0.0015
-Nagasandra,distance-first,Cq90-Bq90,0.0052,0.0018
+Nagasandra,balanced,Cq90-Bq90,0.0077,0.0013
+Nagasandra,distance-first,Cq90-Bq90,0.0028,0.0017
