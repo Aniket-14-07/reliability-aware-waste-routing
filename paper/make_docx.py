@@ -20,8 +20,7 @@ BUILD = os.path.join(HERE, "build_docx")
 OUT = os.path.join(HERE, "Reliability_Waste_Collection_Draft.docx")
 SECTIONS = ["introduction", "related_work", "problem", "models", "experiments", "results", "discussion",
             "conclusion"]
-TITLE = ("Reliability-Aware Routing for Door-to-Door Waste Collection under Stochastic Delays: "
-         "Published Collection Slots and Neighbourhood Service Equity in Bengaluru")
+TITLE = ("Reliable and Equitable Collection Slots for Door-to-Door Waste Collection under Stochastic Delays: Evidence from Bengaluru")
 ALGORITHM = r"""
 \paragraph{Algorithm 1: 08:00 slot update of Model C (one day).}
 Input: routes $\pi_v$; Model B slots $a$; forecast draws $\{F^m,\eta^m\}_{m=1}^{M}$; offsets $\hat Q_{v,h}$.
