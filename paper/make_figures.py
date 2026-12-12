@@ -103,7 +103,7 @@ def fig_map():
     axes[1].plot([], [], "s", ms=5, color="0.0", label="Depot (placeholder)")
     axes[1].legend(loc="lower right", fontsize=6.5, handletextpad=0.3, borderpad=0.2, labelspacing=0.5)
     plt.subplots_adjust(wspace=0.02)
-    fig.savefig(f"{OUT}/fig_map.pdf")
+    fig.savefig(f"{OUT}/fig_map.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -124,7 +124,7 @@ def fig_position():
     axes[0].set_ylabel("P(served by end of slot)")
     axes[1].legend(loc="lower right", ncol=2, columnspacing=1.0, handlelength=2.4)
     plt.subplots_adjust(wspace=0.06)
-    fig.savefig(f"{OUT}/fig_position.pdf")
+    fig.savefig(f"{OUT}/fig_position.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -142,7 +142,7 @@ def fig_tradeoff():
     ax.set_xlabel("Neighbourhood gap (best $-$ worst block on-time share)")
     ax.set_ylabel("Share of visits on time")
     ax.legend(loc="center right", handletextpad=0.2)
-    fig.savefig(f"{OUT}/fig_tradeoff.pdf")
+    fig.savefig(f"{OUT}/fig_tradeoff.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -158,7 +158,7 @@ def fig_width():
     ax.set_xlabel("Published slot width (min)")
     ax.set_ylabel("Share of visits on time")
     ax.legend(loc="lower right")
-    fig.savefig(f"{OUT}/fig_width.pdf")
+    fig.savefig(f"{OUT}/fig_width.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -184,7 +184,7 @@ def fig_calibration():
     ax.set_ylabel("On-time share of re-announced slots")
     ax.text(0.05, 0.04, "(b)", transform=ax.transAxes)
     plt.subplots_adjust(wspace=0.55)
-    fig.savefig(f"{OUT}/fig_calibration.pdf")
+    fig.savefig(f"{OUT}/fig_calibration.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 

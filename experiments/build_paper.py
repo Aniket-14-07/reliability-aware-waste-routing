@@ -1,4 +1,4 @@
-"""Final paper tables and figures (decision D27: three models + one fairness check).
+"""Final paper tables (decision D27: three models + one fairness check). Figures: paper/make_figures.py.
 
     Model A  current practice      : distance-first routes / microplan blocks + timetable slots (A)
     (A+)     fairness check        : same routes + expected-value timetable (A+)
@@ -9,17 +9,13 @@ Monte Carlo is the TESTING method (replay of held-out random days), not a model.
 
 Inputs (run first):  python -m experiments.run_m3 ; python -m experiments.run_mc 30 ;
                      python -m experiments.analyse_mc
-Outputs: results/paper/table1_data.csv ... table4_sensitivity.csv, fig1_map.png ... fig4_slot_width.png,
+Outputs: results/paper/table1_data.csv ... table4_sensitivity.csv,
          tables.md (all four tables in one readable file).
 
 Run from repo root:  python -m experiments.build_paper
 """
 import os
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.ticker
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -36,29 +32,6 @@ LONG = {"Model A": "Model A  current practice (timetable)",
         "A+ (check)": "A+  expected-value timetable (check)",
         "Model B": "Model B  balanced routes + equal-reliability slots",
         "Model C": "Model C  Model B + 08:00 update"}
-# validated categorical palette, fixed order (dataviz reference slots 1-4; contrast WARN ->
-# every series also has a marker shape + direct label, and every figure has a table)
-COLOR = dict(zip(REAL, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]))
-MARKER = dict(zip(REAL, ["o", "s", "D", "^"]))
-INK, MUTED = "#0b0b0b", "#52514e"
-
-
-def spread(ys, gap):
-    """Nudge label y-positions apart so no two are closer than `gap` (keeps order)."""
-    order = np.argsort(ys)
-    out = np.array(ys, float)
-    for a, b in zip(order[:-1], order[1:]):
-        if out[b] - out[a] < gap:
-            out[b] = out[a] + gap
-    return out
-
-
-def end_labels(ax, pts, gap, dx=8):
-    """Direct labels at line ends, de-collided. pts = [(label, x, y)]."""
-    ys = spread([y for _, _, y in pts], gap)
-    for (lab, x, y), yl in zip(pts, ys):
-        ax.annotate(lab, (x, y), xytext=(x, yl), textcoords="data", fontsize=8, color=INK, va="center",
-                    ha="left", annotation_clip=False)
 
 
 def ci(x):
@@ -66,14 +39,6 @@ def ci(x):
     return stats.t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x))
 
 
-def style(ax):
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    ax.grid(alpha=.25)
-    ax.tick_params(colors=MUTED)
-
-
-# ---------------------------------------------------------------------------------------------
 def table1():
     rows = [
         ("Ward boundaries (GBA 369 wards, Dec 2025)", "Greater Bengaluru Authority KML", "Observed"),
@@ -179,127 +144,6 @@ def table4():
 
 
 # ---------------------------------------------------------------------------------------------
-def fig_map():
-    from src.real_instance import build
-    import geopandas as gpd
-    from shapely.geometry import Point
-    inst, pts, seg, wards, G = build()
-    utm = 32643
-    w = wards.to_crs(utm)
-    s = seg.to_crs(utm) if seg.crs else seg
-    p = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.lon, pts.lat), crs=4326).to_crs(utm)
-    dep = gpd.GeoSeries([Point(G.nodes[inst.meta["depot_osm"]]["x"], G.nodes[inst.meta["depot_osm"]]["y"])],
-                        crs=4326).to_crs(utm).iloc[0]
-    xy = {int(r.point_id): (r.geometry.x, r.geometry.y) for _, r in p.iterrows()}
-    # sub-instance index k (ward_subset) = k-th point of that ward in point_id order
-    sub2pid = {ward: dict(enumerate([0] + sorted(g.point_id.astype(int)))) for ward, g in pts.groupby("ward")}
-    pr = pd.read_csv(f"{T}/m3_point_reliability.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(12, 6.2))
-    for ax, routes, title in [(axes[0], "distance-first", "Model A routes: distance-first"),
-                              (axes[1], "balanced", "Models B and C routes: balanced workload")]:
-        w.boundary.plot(ax=ax, color=INK, linewidth=0.9)
-        s.plot(ax=ax, color="#b9b8b3", linewidth=0.4)
-        q = pr[(pr.routes == routes) & (pr.model == "A")]
-        cmap = plt.get_cmap("tab20")
-        k = 0
-        for (ward, v), g in q.sort_values("position").groupby(["ward", "vehicle"]):
-            ids = [sub2pid[ward][int(j)] for j in g.point]
-            path = [(dep.x, dep.y)] + [xy[i] for i in ids]
-            ax.plot([a for a, _ in path], [b for _, b in path], "-", color=cmap(k % 20), lw=1.3, alpha=.9)
-            k += 1
-        p.plot(ax=ax, color="#fcfcfb", edgecolor=INK, markersize=p.households / 4, zorder=4, linewidth=.6)
-        ax.plot(dep.x, dep.y, marker="*", ms=16, color=INK, zorder=5)
-        ax.set_title(title, fontsize=10, color=INK)
-        ax.set_axis_off()
-    for ax in axes:
-        x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
-        for ward, g in p.groupby("ward"):
-            c = g.geometry.union_all().centroid
-            west = c.x < np.mean([x0, x1])
-            ax.annotate(ward, (c.x, c.y), xytext=(x0 if west else x1, y1), textcoords="data", fontsize=9,
-                        color=INK, ha="left" if west else "right", va="top", weight="bold",
-                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=.8),
-                        bbox=dict(boxstyle="round,pad=0.2", fc="#fcfcfb", ec="none"))
-    fig.suptitle(f"Study area: {len(p)} collection points (circle size = households, Census 2011), "
-                 "star = depot (placeholder).\nLines show visiting order only; trucks drive on the real road network.",
-                 fontsize=9.5, color=MUTED)
-    plt.tight_layout()
-    fig.savefig(f"{OUT}/fig1_map.png", dpi=200)
-    plt.close(fig)
-
-
-def fig_position():
-    pr = pd.read_csv(f"{T}/m3_point_reliability.csv")
-    wards = list(pr.ward.unique())
-    fig, axes = plt.subplots(1, len(wards), figsize=(11, 4.2), sharey=True)
-    for ax, w in zip(np.atleast_1d(axes), wards):
-        ends = []
-        for m, (routes, pol) in REAL.items():
-            g = pr[(pr.ward == w) & (pr.routes == routes) & (pr.model == pol)]
-            k = g.groupby("position").p_on_time.mean()
-            ax.plot(k.index, k.values, "-", marker=MARKER[m], color=COLOR[m], lw=2, ms=8,
-                    mec="#fcfcfb", mew=1.5, label=LONG[m])
-            ends.append((m.split(" (")[0], k.index[-1] + 0.12, k.values[-1]))
-        end_labels(ax, ends, 0.04)
-        ax.set_xlim(right=max(e[1] for e in ends) + 0.6)
-        ax.axhline(0.9, color=MUTED, lw=1, ls="--")
-        ax.set_title(w, fontsize=10, color=INK)
-        ax.set_xlabel("position of the collection point in its route", color=MUTED)
-        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-        ax.set_ylim(0, 1.02)
-        style(ax)
-    np.atleast_1d(axes)[0].set_ylabel("P(served by end of published slot)", color=MUTED)
-    np.atleast_1d(axes)[0].legend(fontsize=8, loc="lower left", frameon=False)
-    fig.suptitle(f"Real wards: on-time reliability by route position (2,000 test days, {W0}-min slots; "
-                 "dashed line = 90% target)", fontsize=10)
-    plt.tight_layout()
-    fig.savefig(f"{OUT}/fig2_reliability_by_position.png", dpi=200)
-    plt.close(fig)
-
-
-def fig_tradeoff(t3):
-    fig, ax = plt.subplots(figsize=(6.6, 4.6))
-    for _, r in t3.iterrows():
-        m = r.model
-        ax.errorbar(r.nbhd_gap, r.on_time, xerr=r.nbhd_gap_ci95, yerr=r.on_time_ci95, fmt=MARKER[m], ms=10,
-                    color=COLOR[m], mec="#fcfcfb", mew=2, elinewidth=1.2, capsize=0, label=LONG[m])
-        off = {"Model B": (10, -14), "Model C": (10, 6)}.get(m, (4, 9))
-        ax.annotate(m.split(" (")[0], (r.nbhd_gap, r.on_time), xytext=off, textcoords="offset points",
-                    fontsize=9, color=INK)
-    ax.set_xlabel("neighbourhood gap (best - worst block on-time share)", color=MUTED)
-    ax.set_ylabel("share of visits on time (by slot end)", color=MUTED)
-    style(ax)
-    ax.legend(fontsize=8, loc="lower left", frameon=False)
-    ax.set_title(f"30 synthetic wards, {W0}-min slots (mean, 95% CI). Up and left is better.", fontsize=10)
-    plt.tight_layout()
-    fig.savefig(f"{OUT}/fig3_policy_tradeoff.png", dpi=200)
-    plt.close(fig)
-
-
-def fig_width():
-    s = pd.read_csv(f"{T}/mc_summary.csv")
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    ends = []
-    for m, (des, pol) in SYN.items():
-        r = s[(s.design == des) & (s.policy == pol)].sort_values("W")
-        ax.errorbar(r.W, r.R, yerr=r.R_ci95, fmt="-" + MARKER[m], color=COLOR[m], lw=2, ms=8,
-                    mec="#fcfcfb", mew=1.5, capsize=0, label=LONG[m])
-        ends.append((m.split(" (")[0], 92.5, r.R.iloc[-1]))
-    end_labels(ax, ends, 0.022)
-    ax.axhline(0.9, color=MUTED, lw=1, ls="--")
-    ax.annotate("90% target", (30, 0.9), xytext=(0, 4), textcoords="offset points", fontsize=8, color=MUTED)
-    ax.set_xticks([30, 60, 90])
-    ax.set_xlim(25, 104)
-    ax.set_xlabel("published slot width (min)", color=MUTED)
-    ax.set_ylabel("share of visits on time", color=MUTED)
-    ax.set_title("Slot width vs reliability, 30 synthetic wards (mean, 95% CI)", fontsize=10)
-    style(ax)
-    ax.legend(fontsize=8, frameon=False, loc="lower right")
-    plt.tight_layout()
-    fig.savefig(f"{OUT}/fig4_slot_width.png", dpi=200)
-    plt.close(fig)
-
-
 def md(df, cols=None, fmt="{:.3f}"):
     df = df[cols] if cols else df
     head = "| " + " | ".join(df.columns) + " |\n|" + "---|" * len(df.columns) + "\n"
@@ -316,7 +160,6 @@ def main():
     t2, t2b = table2()
     t3, t3b = table3()
     t4 = table4()
-    fig_map(); fig_position(); fig_tradeoff(t3); fig_width()
     with open(f"{OUT}/tables.md", "w") as f:
         f.write("# Paper tables (generated by experiments/build_paper.py - do not edit by hand)\n\n")
         f.write("Model A = current practice (distance-first routes / microplan blocks + timetable slots); "

@@ -5,7 +5,7 @@ figures and numbered references into a .docx with pandoc.
 
 Run after compiling main.tex (it reads main.aux / main.bbl for reference numbers):
     cd paper && latexmk -pdf main.tex && python make_docx.py
-Output: paper/Reliability_Waste_Collection_Draft.docx
+Output: paper/Reliable_Waste_Collection_Slots_Draft.docx
 """
 import os
 import re
@@ -17,7 +17,7 @@ from docx.shared import Pt, RGBColor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build_docx")
-OUT = os.path.join(HERE, "Reliability_Waste_Collection_Draft.docx")
+OUT = os.path.join(HERE, "Reliable_Waste_Collection_Slots_Draft.docx")
 SECTIONS = ["introduction", "related_work", "problem", "models", "experiments", "results", "discussion",
             "conclusion"]
 TITLE = ("Reliable and Equitable Collection Slots for Door-to-Door Waste Collection under Stochastic Delays: Evidence from Bengaluru")

@@ -14,9 +14,6 @@ import json
 import os
 import time
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -24,10 +21,10 @@ from src.enumerate_solver import solve as exact_solve
 from src.evaluate import plan_distance, simulate
 from src.instance import load_toy
 from src.ortools_solver import solve_model_a
-from src.real_instance import UTM, build
+from src.real_instance import build
 from tests.test_ortools import random_tiny
 
-OUT_T, OUT_F, OUT_D = "results/tables", "results/figures", "data/derived"
+OUT_T, OUT_D = "results/tables", "data/derived"
 
 
 def part1():
@@ -115,50 +112,10 @@ def part3(inst, pts, seg, wards, G, best, tag):
     print("  slack to 11:00 by ward (min): ",
           rr.groupby("ward").slack_to_11am_min.describe()[["min", "25%", "50%"]].round(1).to_dict("index"))
 
-    # map
-    w = wards.to_crs(UTM)
-    s = seg.to_crs(UTM) if seg.crs else seg
-    import geopandas as gpd
-    from shapely.geometry import LineString, Point
-    p = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.lon, pts.lat), crs=4326).to_crs(UTM)
-    dep = gpd.GeoSeries([Point(G.nodes[inst.meta["depot_osm"]]["x"], G.nodes[inst.meta["depot_osm"]]["y"])],
-                        crs=4326).to_crs(UTM)
-    fig, ax = plt.subplots(1, 2, figsize=(15, 8))
-    colors = {"Nagasandra": "#2a6fdb", "Dodda Bidarakallu": "#e07b39"}
-    for a in ax:
-        w.boundary.plot(ax=a, color="black", linewidth=1)
-        for name, g in s.groupby("ward"):
-            g.plot(ax=a, color=colors[name], linewidth=0.5, alpha=0.35)
-        dep.plot(ax=a, marker="*", color="red", markersize=300, zorder=5)
-        a.set_axis_off()
-    for name, g in p.groupby("ward"):
-        g.plot(ax=ax[0], color=colors[name], markersize=g.households / 3, edgecolor="black", zorder=4, label=name)
-    for _, r in p.iterrows():
-        ax[0].annotate(str(r.point_id), (r.geometry.x, r.geometry.y), fontsize=6, ha="center", va="center")
-    ax[0].legend(loc="lower left")
-    ax[0].set_title("60 collection points (size = households) on collection streets\n"
-                    f"red star = depot [{tag[:40]}]", fontsize=10)
-    xy = {i + 1: (r.geometry.x, r.geometry.y) for i, r in p.reset_index(drop=True).iterrows()}
-    xy[0] = (dep.iloc[0].x, dep.iloc[0].y)
-    cmap = plt.get_cmap("tab20")
-    for v, r in enumerate(plan):
-        if not r:
-            continue
-        path = [0] + r + [0]
-        ax[1].plot([xy[i][0] for i in path], [xy[i][1] for i in path], "-o", color=cmap(v % 20),
-                   markersize=3, linewidth=1.2, label=f"truck {v + 1}")
-    ax[1].set_title(f"Model A (OR-Tools), base times: {info['distance_km']:.1f} km, "
-                    f"{info['trucks_used']} trucks\n(straight lines = order only; trucks follow real roads)",
-                    fontsize=10)
-    fig.suptitle(f"Nagasandra + Dodda Bidarakallu  |  depot: {tag[:60]}", fontsize=11)
-    plt.tight_layout()
-    fig.savefig(f"{OUT_F}/m2_real_points_and_model_a.png", dpi=160)
-    print(f"  wrote {OUT_F}/m2_real_points_and_model_a.png")
 
 
 def main():
-    for d in (OUT_T, OUT_F):
-        os.makedirs(d, exist_ok=True)
+    os.makedirs(OUT_T, exist_ok=True)
     part1()
     args = part2()
     part3(*args)
