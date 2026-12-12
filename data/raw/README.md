@@ -9,7 +9,7 @@ Not used: the 225-ward KML (old BBMP delimitation, superseded), the draft-delimi
 
 ## Facility locations (MISSING - needed from the team)
 
-Copy `facilities_TEMPLATE.json` to `facilities.json` and fill in the auto-tipper mustering point (depot) and the secondary transfer point, with how you confirmed each. Context from the press: Doddabidarakallu itself hosts one of BBMP's seven waste-processing plants (~11 acres, RR Nagar zone), but that is where compactors go, not auto tippers. OSM/Nominatim could not be queried from the build environment, so no coordinates have been taken from maps yet.
+The real auto-tipper mustering point (depot) and secondary transfer point are not public. The model uses a placeholder depot at the network node nearest the household-weighted centre of each ward and tests a far-away depot in the sensitivity analysis. Context from the press: Doddabidarakallu itself hosts one of BBMP's seven waste-processing plants (~11 acres, RR Nagar zone), but that is where compactors go, not auto tippers.
 
 ## BBMP SWM Ward Microplans 2017 (added 2026-11-23)
 

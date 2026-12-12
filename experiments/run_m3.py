@@ -19,10 +19,6 @@ import os
 import time
 import warnings
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.ticker
 import numpy as np
 import pandas as pd
 
@@ -34,7 +30,7 @@ from src.slots import (Uncertainty, make_days, promise_shift, promise_shift_dyna
 from src.traffic import TEST_SEED, TRAIN_SEED
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
-OUT_T, OUT_F = "results/tables", "results/figures"
+OUT_T = "results/tables"
 CFG = json.load(open("data/config/real_area.json"))
 N_TRAIN, N_TEST = CFG["n_train_days"]["value"], CFG["n_test_days"]["value"]
 W0 = CFG["slot_width_min"]["value"]
@@ -120,7 +116,7 @@ def with_depot_at(sub, k):
 
 
 def main():
-    os.makedirs(OUT_T, exist_ok=True); os.makedirs(OUT_F, exist_ok=True)
+    os.makedirs(OUT_T, exist_ok=True)
     inst, pts, seg, wards, G = build()
     depot_tag = inst.meta["depot_label"]
     print(f"Real area: {inst.meta['total_households']} households, depot = {depot_tag}")
@@ -203,34 +199,6 @@ def main():
                                  "vehicle": pos[j][0], "position": pos[j][1] + 1, "p_on_time": round(float(p), 4)})
     pd.DataFrame(prow).to_csv(f"{OUT_T}/m3_point_reliability.csv", index=False)
 
-    # ---- figure: reliability by position in route -------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-    colors = {"A": "#c0392b", "B": "#2a6fdb", "C": "#1e8449"}
-    names = {"A": "A  deterministic timetable", "A+": "A+ expected-value timetable",
-             "B": "B  Monte Carlo median slots", "Bq90": "Bq90 equal-reliability slots",
-             "C": "C  B + update at 08:00", "Cq90": "Cq90  Bq90 + update at 08:00"}
-    colors.update({"A+": "#e59866", "Bq90": "#8e44ad", "Cq90": "#117a65"})
-    for ax, w in zip(axes, inst.wards):
-        sub, plan = routes[w]
-        pos = {j: k for r in plan for k, j in enumerate(r)}
-        for m in ["A", "A+", "B", "Bq90", "C", "Cq90"]:
-            r = base[w][m]
-            byk = {}
-            for j, p in zip(r["stops"], r["p"]):
-                byk.setdefault(pos[j] + 1, []).append(p)
-            ks = sorted(byk)
-            ax.plot(ks, [np.mean(byk[k]) for k in ks], "-o", color=colors[m], label=names[m])
-        ax.set_title(f"{w}  (fleet {sub.n_vehicles})", fontsize=10)
-        ax.set_xlabel("position of the collection point in its route")
-        ax.grid(alpha=.3)
-        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-    axes[0].set_ylabel("P(served by end of published slot)")
-    axes[0].legend(fontsize=8, loc="lower left")
-    fig.suptitle(f"On-time reliability by route position, 2,000 test days, slot width {W0} min "
-                 f"[depot: {depot_tag[:20]}]", fontsize=10)
-    plt.tight_layout()
-    fig.savefig(f"{OUT_F}/m3_reliability_by_position.png", dpi=160)
-    print(f"wrote {OUT_F}/m3_reliability_by_position.png")
 
 
 if __name__ == "__main__":

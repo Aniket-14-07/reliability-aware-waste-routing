@@ -16,4 +16,5 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/__pycache__/
 paper/build_docx/
-paper/Reliable_Waste_Collection_Slots_Draft_v2.pdf
+paper/*_Draft_v*.pdf
+paper/*_Draft_v*.docx
