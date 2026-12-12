@@ -1,21 +1,21 @@
 scenario,ward,Model A,Model A first-last,A+ (check),A+ (check) first-last,Model B,Model B first-last,Model C,Model C first-last,best,B >= 0.85
-base,Dodda Bidarakallu,0.6246,0.353,0.9023,0.145,0.9035,0.027,0.9182,0.0,Model C,True
-base,Nagasandra,0.6132,0.412,0.8965,0.172,0.9012,0.038,0.9133,0.016,Model C,True
-start delay U=30,Dodda Bidarakallu,0.834,0.247,0.9299,0.131,0.9219,0.099,0.9366,0.058,Model C,True
-start delay U=30,Nagasandra,0.8286,0.28,0.9264,0.152,0.9193,0.103,0.9347,0.065,Model C,True
-start delay U=90,Dodda Bidarakallu,0.4199,0.216,0.814,0.047,0.8936,-0.005,0.9094,-0.026,Model C,True
-start delay U=90,Nagasandra,0.4149,0.255,0.8142,0.053,0.8923,-0.003,0.9054,-0.001,Model C,True
-service CV x0.5,Dodda Bidarakallu,0.6156,0.368,0.9482,0.073,0.904,0.024,0.916,-0.008,A+ (check),True
-service CV x0.5,Nagasandra,0.6026,0.434,0.9446,0.088,0.9007,0.035,0.9124,0.009,A+ (check),True
-service CV x1.5,Dodda Bidarakallu,0.6384,0.334,0.8677,0.193,0.9013,0.024,0.9156,-0.001,Model C,True
-service CV x1.5,Nagasandra,0.6307,0.386,0.8629,0.222,0.9012,0.035,0.9111,0.023,Model C,True
-traffic x2,Dodda Bidarakallu,0.6252,0.353,0.8974,0.142,0.9031,0.031,0.9197,-0.002,Model C,True
-traffic x2,Nagasandra,0.6144,0.411,0.894,0.168,0.9018,0.036,0.9141,0.015,Model C,True
-slot width 30,Dodda Bidarakallu,0.337,0.068,0.7195,0.061,0.8895,0.003,0.9003,-0.023,Model C,True
-slot width 30,Nagasandra,0.3402,0.085,0.7207,0.067,0.8858,0.009,0.8987,-0.012,Model C,True
-slot width 90,Dodda Bidarakallu,0.7952,0.27,0.9602,0.079,0.9243,0.105,0.9324,0.077,A+ (check),True
-slot width 90,Nagasandra,0.788,0.304,0.9568,0.093,0.9178,0.109,0.9312,0.062,A+ (check),True
-fleet norm 750 HH,Dodda Bidarakallu,0.646,0.408,0.9314,0.111,0.9064,0.036,0.9215,-0.009,A+ (check),True
+base,Dodda Bidarakallu,0.6246,0.353,0.9023,0.145,0.9084,0.036,0.9235,0.002,Model C,True
+base,Nagasandra,0.6106,0.416,0.8994,0.171,0.9067,0.033,0.9144,0.017,Model C,True
+start delay U=30,Dodda Bidarakallu,0.834,0.247,0.9299,0.131,0.9249,0.098,0.937,0.064,Model C,True
+start delay U=30,Nagasandra,0.8324,0.276,0.929,0.153,0.9217,0.105,0.9364,0.055,Model C,True
+start delay U=90,Dodda Bidarakallu,0.4199,0.216,0.814,0.047,0.8954,-0.007,0.9115,-0.028,Model C,True
+start delay U=90,Nagasandra,0.4134,0.254,0.8124,0.053,0.8964,-0.012,0.9057,-0.006,Model C,True
+service CV x0.5,Dodda Bidarakallu,0.6156,0.368,0.9482,0.073,0.9078,0.036,0.9208,-0.004,A+ (check),True
+service CV x0.5,Nagasandra,0.6028,0.431,0.9455,0.088,0.9059,0.031,0.9165,0.009,A+ (check),True
+service CV x1.5,Dodda Bidarakallu,0.6384,0.334,0.8677,0.193,0.9069,0.037,0.9201,0.009,Model C,True
+service CV x1.5,Nagasandra,0.627,0.389,0.8657,0.22,0.908,0.035,0.9144,0.018,Model C,True
+traffic x2,Dodda Bidarakallu,0.6252,0.353,0.8974,0.142,0.907,0.035,0.9229,0.001,Model C,True
+traffic x2,Nagasandra,0.6107,0.415,0.8968,0.165,0.9073,0.033,0.9158,0.014,Model C,True
+slot width 30,Dodda Bidarakallu,0.337,0.068,0.7195,0.061,0.8916,0.0,0.9012,-0.021,Model C,True
+slot width 30,Nagasandra,0.336,0.086,0.7204,0.067,0.8908,-0.002,0.8952,-0.002,Model C,True
+slot width 90,Dodda Bidarakallu,0.7952,0.27,0.9602,0.079,0.9258,0.101,0.9337,0.073,A+ (check),True
+slot width 90,Nagasandra,0.7914,0.304,0.9586,0.095,0.9222,0.099,0.9321,0.065,A+ (check),True
+fleet norm 750 HH,Dodda Bidarakallu,0.641,0.401,0.9263,0.117,0.9052,0.031,0.9177,-0.006,A+ (check),True
 fleet norm 750 HH,Nagasandra,0.6509,0.423,0.9273,0.117,0.9111,0.033,0.9181,0.012,A+ (check),True
-depot at farthest point,Dodda Bidarakallu,0.5918,0.223,0.8961,0.145,0.8946,-0.01,0.9072,-0.016,Model C,True
-depot at farthest point,Nagasandra,0.6206,0.341,0.8983,0.146,0.9094,0.024,0.9213,0.008,Model C,True
+depot at farthest point,Dodda Bidarakallu,0.5918,0.225,0.8952,0.149,0.8978,0.008,0.9114,0.0,Model C,True
+depot at farthest point,Nagasandra,0.6206,0.341,0.8983,0.146,0.9108,0.024,0.9232,0.006,Model C,True

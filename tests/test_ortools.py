@@ -64,3 +64,13 @@ def test_random_tiny_matches_exact(seed):
     assert plan is not None and info["status"] == "ok"
     # allow 1 m per leg of integer rounding
     assert plan_distance(inst, plan) == pytest.approx(plan_distance(inst, exact), abs=0.001 * (inst.n + 2))
+
+
+def test_solver_is_deterministic():
+    """D34: a fixed solution budget (not a time limit) gives identical routes on every run/machine."""
+    from src.synth import make_ward, plan_status_quo
+    p1, _ = solve_model_a(TOY)
+    p2, _ = solve_model_a(TOY)
+    assert p1 == p2
+    inst = make_ward(1)
+    assert plan_status_quo(inst) == plan_status_quo(inst)

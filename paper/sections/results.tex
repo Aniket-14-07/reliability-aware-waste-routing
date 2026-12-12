@@ -12,14 +12,14 @@ announces slots 22--23 minutes \emph{earlier} than the typical arrival.
 The expected-value timetable A+ removes most of this bias and reaches 0.90, but its reliability still falls along
 the route. The last stops are kept 82--85\% of the time against 99\% for the first, a first-to-last gap of
 0.15--0.17. Model~B holds every position close to the 90\% target. The gap shrinks to 0.03--0.04, and the
-worst-served point rises from 0.79--0.80 (A+) to 0.87--0.88. Model~C raises the on-time share by a further 1.5
-points in Dodda Bidarakallu and 1.2 points in Nagasandra (paired 95\% intervals $\pm0.15$ points) and removes the
-remaining position gap (0.00 and 0.02). It re-announces about seven slots per ward per day. Balanced routes add
-0.97~km (2.6\%) and 0.54~km (2.1\%) of driving.
+worst-served point rises from 0.79--0.80 (A+) to 0.88. Model~C raises the on-time share by a further 1.5
+points in Dodda Bidarakallu and 0.8 points in Nagasandra (paired 95\% intervals $\pm0.14$ points) and removes the
+remaining position gap (0.00 and 0.02). It re-announces six to seven slots per ward per day. Balanced routes add
+1.02~km (2.7\%) and 1.12~km (4.4\%) of driving.
 
 Route design and slot rule can be separated here because every rule was also applied to the distance-first
-routes. Equal-reliability slots on distance-first routes give almost the same on-time share (0.903 in both wards)
-and position gap (0.03--0.04) as on balanced routes. In the real wards, the improvement in reliability and in
+routes. Equal-reliability slots on distance-first routes give almost the same on-time share (0.903 and 0.901)
+and position gap (0.03--0.04) as on balanced routes (0.908 and 0.907). In the real wards, the improvement in reliability and in
 equality between route positions therefore comes from the slot rule.
 
 \begin{table*}[t]
@@ -34,14 +34,14 @@ Ward & Model & On time & Worst point & First stop & Last stop & First$-$last & M
 \multirow{4}{*}{Dodda Bidarakallu (8 veh.)}
  & A  & 0.625 & 0.491 & 0.931 & 0.578 & 0.353 & 8.08 & $-22.3$ & -- & 37.75 \\
  & A+ & 0.902 & 0.800 & 0.993 & 0.849 & 0.145 & 1.61 & $+0.9$ & -- & 37.75 \\
- & B  & 0.903 & 0.879 & 0.922 & 0.895 & 0.027 & 1.07 & $+1.9$ & -- & 38.72 \\
- & C  & \textbf{0.918} & \textbf{0.881} & 0.922 & \textbf{0.922} & \textbf{0.000} & \textbf{0.77} & $+2.0$ & 6.9 & 38.72 \\
+ & B  & 0.908 & \textbf{0.878} & 0.935 & 0.899 & 0.036 & 1.01 & $+2.1$ & -- & 38.77 \\
+ & C  & \textbf{0.923} & \textbf{0.878} & 0.935 & \textbf{0.933} & \textbf{0.002} & \textbf{0.70} & $+2.5$ & 6.3 & 38.77 \\
 \midrule
 \multirow{4}{*}{Nagasandra (7 veh.)}
- & A  & 0.613 & 0.491 & 0.936 & 0.524 & 0.412 & 8.43 & $-23.1$ & -- & 25.36 \\
- & A+ & 0.896 & 0.786 & 0.993 & 0.822 & 0.172 & 1.74 & $+0.8$ & -- & 25.36 \\
- & B  & 0.901 & \textbf{0.873} & 0.929 & 0.891 & 0.038 & 1.20 & $+2.3$ & -- & 25.90 \\
- & C  & \textbf{0.913} & \textbf{0.873} & 0.929 & \textbf{0.913} & \textbf{0.016} & \textbf{0.90} & $+2.3$ & 7.4 & 25.90 \\
+ & A  & 0.611 & 0.491 & 0.937 & 0.521 & 0.416 & 8.37 & $-22.8$ & -- & 25.41 \\
+ & A+ & 0.899 & 0.786 & 0.994 & 0.822 & 0.171 & 1.66 & $+1.1$ & -- & 25.41 \\
+ & B  & 0.907 & \textbf{0.881} & 0.933 & 0.901 & 0.033 & 1.16 & $+3.3$ & -- & 26.53 \\
+ & C  & \textbf{0.914} & \textbf{0.881} & 0.933 & \textbf{0.917} & \textbf{0.017} & \textbf{0.97} & $+2.6$ & 7.3 & 26.53 \\
 \bottomrule
 \multicolumn{11}{@{}p{0.95\textwidth}@{}}{\scriptsize On time: share of visits whose service starts by the slot end,
 95\% interval $\pm$0.003--0.006. Worst point: lowest on-time probability of any point. First/last stop: mean over
@@ -61,16 +61,16 @@ position in the route (mean over routes; 2,000 test days). The grey line marks t
 \subsection{Thirty Synthetic Wards}
 \label{sec:res-syn}
 Table~\ref{tab:syn} and Fig.~\ref{fig:tradeoff} confirm the pattern across 30 synthetic wards (RQ2). Model~B
-keeps 90.5\% of promises against 60.7\% for Model~A and 88.3\% for A+. The neighbourhood gap falls from 0.144
-(A) and 0.121 (A+) to 0.048. Model B beats A+ on the gap in all 30 wards and on the on-time share in 29. The price is
-the promise: Model~B announces slots on average 6.8 minutes later than the typical arrival, 5.8 minutes later than
-A+. Balanced workloads cost 1.15~km per ward (2.4\%). They reduce the heaviest vehicle load from 1,808 to 1,178
-households and the share of visits after 11:00 from 9.4\% to 4.3\%.
+keeps 90.6\% of promises against 60.7\% for Model~A and 88.3\% for A+. The neighbourhood gap falls from 0.144
+(A) and 0.121 (A+) to 0.049. Model B beats A+ on the gap in all 30 wards and on the on-time share in 29. The price is
+the promise: Model~B announces slots on average 6.5 minutes later than the typical arrival, 5.5 minutes later than
+A+. Balanced workloads cost 0.66~km per ward (1.4\%). They reduce the heaviest vehicle load from 1,808 to 1,178
+households and the share of visits after 11:00 from 9.4\% to 4.1\%.
 
 As in the real wards, the slot rule drives reliability and equity. Equal-reliability slots on the status-quo blocks
 give 0.905 on time and a gap of 0.050, practically the same as on balanced routes. Balancing contributes the
-workload and 11:00 effects above and promises that are 1.4 minutes earlier (8.2 versus 6.8 minutes of promise
-shift). Timetable slots, by contrast, become \emph{less} equal on balanced routes (gap 0.261), probably because
+workload and 11:00 effects above and promises that are 1.7 minutes earlier (8.2 versus 6.5 minutes of promise
+shift). Timetable slots, by contrast, become \emph{less} equal on balanced routes (gap 0.267), probably because
 blocks then share routes and some blocks fall mostly into late, unreliable route positions.
 
 \begin{table}[t]
@@ -83,23 +83,23 @@ blocks then share routes and some blocks fall mostly into late, unreliable route
 \toprule
  & A & A+ & B & C \\
 \midrule
-On time & 0.607 & 0.883 & 0.905 & \textbf{0.912} \\
+On time & 0.607 & 0.883 & 0.906 & \textbf{0.912} \\
 \quad 95\% CI & $\pm$0.004 & $\pm$0.004 & $\pm$0.002 & $\pm$0.002 \\
-Neighbourhood gap & 0.144 & 0.121 & \textbf{0.048} & 0.052 \\
-\quad 95\% CI & $\pm$0.013 & $\pm$0.011 & $\pm$0.005 & $\pm$0.006 \\
-Worst point & 0.477 & 0.714 & \textbf{0.854} & 0.830 \\
-Promise shift (min) & $-23.2$ & $+1.0$ & $+6.8$ & $+4.6$ \\
-Visits after 11:00 & 9.4\% & 9.4\% & 4.3\% & 4.3\% \\
+Neighbourhood gap & 0.144 & 0.121 & \textbf{0.049} & 0.052 \\
+\quad 95\% CI & $\pm$0.013 & $\pm$0.011 & $\pm$0.006 & $\pm$0.005 \\
+Worst point & 0.477 & 0.714 & \textbf{0.854} & 0.829 \\
+Promise shift (min) & $-23.2$ & $+1.0$ & $+6.5$ & $+4.4$ \\
+Visits after 11:00 & 9.4\% & 9.4\% & 4.1\% & 4.1\% \\
 Heaviest load (HH) & 1,808 & 1,808 & 1,178 & 1,178 \\
-Distance (km) & 47.40 & 47.40 & 48.55 & 48.55 \\
-Updates per day & -- & -- & -- & 21.8 \\
+Distance (km) & 47.40 & 47.40 & 48.06 & 48.06 \\
+Updates per day & -- & -- & -- & 21.4 \\
 \midrule
 \multicolumn{5}{@{}l@{}}{\textit{Paired differences (mean; wards improved of 30)}} \\
 B$-$A on time & \multicolumn{4}{l}{$+0.299$; 30} \\
-B$-$A+ on time / gap & \multicolumn{4}{l}{$+0.023$; 29 \quad / \quad $-0.074$; 30} \\
-C$-$B on time & \multicolumn{4}{l}{$+0.006\pm0.002$; 27 ($p<0.001$)} \\
-C$-$B gap / worst point & \multicolumn{4}{l}{$+0.004$ ($p=0.24$) / $-0.024$ ($p<0.001$)} \\
-C$-$B promise shift & \multicolumn{4}{l}{$-2.2$~min; 29} \\
+B$-$A+ on time / gap & \multicolumn{4}{l}{$+0.023$; 29 \quad / \quad $-0.072$; 30} \\
+C$-$B on time & \multicolumn{4}{l}{$+0.007\pm0.002$; 29 ($p<0.001$)} \\
+C$-$B gap / worst point & \multicolumn{4}{l}{$+0.003$ ($p=0.36$) / $-0.025$ ($p<0.001$)} \\
+C$-$B promise shift & \multicolumn{4}{l}{$-2.1$~min; 29} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -114,15 +114,15 @@ individual wards; large symbols are means with 95\% intervals. Upper left is bet
 
 \subsection{Value of the 08:00 Update}
 \label{sec:res-update}
-Model C improves the on-time share by 0.6 points over Model B (27 of 30 wards, $p<0.001$) and announces slots
-2.2 minutes earlier on average (RQ3). It does not improve equity: the neighbourhood gap is unchanged ($p=0.24$) and
-the worst point drops by 2.4 points. The update helps the average resident a little; it does not protect the
+Model C improves the on-time share by 0.7 points over Model B (29 of 30 wards, $p<0.001$) and announces slots
+2.1 minutes earlier on average (RQ3). It does not improve equity: the neighbourhood gap is unchanged ($p=0.36$) and
+the worst point drops by 2.6 points. The update helps the average resident a little; it does not protect the
 worst-served one.
 
 Calibration is essential (Fig.~\ref{fig:calibration}). With the same forecast draws but the raw 90th percentile
-as slot end, the update \emph{lowers} the on-time share from 0.904 to 0.853 ($-5.1$ points, worse in all 30 wards).
-Re-announced slots are kept only 71\% of the time (range 68--76\%). With split-conformal offsets, re-announced
-slots are kept 89\% of the time (87--92\%), and the on-time share rises to 0.910.
+as slot end, the update \emph{lowers} the on-time share from 0.906 to 0.858 ($-4.7$ points, worse in all 30 wards).
+Re-announced slots are kept only 72\% of the time (range 68--76\%). With split-conformal offsets, re-announced
+slots are kept 89\% of the time (87--92\%), and the on-time share rises to 0.912.
 
 \begin{figure}[t]
 \centering
@@ -138,11 +138,11 @@ the same ward. (b) On-time share of the slots that were re-announced; the dashed
 Figure~\ref{fig:width} varies the slot width. With 30-minute slots, the timetable keeps 34\% of promises and A+ 71\%,
 whereas Models B and C stay at 0.89--0.90; the price is promises about 20 minutes later than the typical arrival.
 With 90-minute slots every rule except A exceeds 0.92, and A+ is slightly ahead (0.942 against 0.925 for B and
-0.935 for C).
+0.936 for C).
 
 Table~\ref{tab:sens} varies the assumptions without data. Model C has the highest on-time share in 14 of 20 cases.
 A+ is best in the other six, all of them easy conditions: halved service variability, 90-minute slots, and a
-750-household fleet norm, where A+ reaches 0.93--0.96. Models B and C stay between 0.886 and 0.937 in every case,
+750-household fleet norm, where A+ reaches 0.93--0.96. Models B and C stay between 0.891 and 0.937 in every case,
 while A+ ranges from 0.72 to 0.96. It falls to 0.81 when start delays reach 90 minutes and to 0.72 with 30-minute
 slots. Moving the depot to the farthest point changes no conclusion. Models B and C hit a \emph{target}; they do
 not maximise the average. Their value lies in holding that target under every condition tested.
@@ -167,16 +167,16 @@ target.}
 \cmidrule(lr){2-5}\cmidrule(l){6-9}
 Scenario & A & A+ & B & C & A & A+ & B & C \\
 \midrule
-Base case          & .625 & .902 & .903 & \textbf{.918} & .613 & .896 & .901 & \textbf{.913} \\
-Start delay $U$=30 & .834 & .930 & .922 & \textbf{.937} & .829 & .926 & .919 & \textbf{.935} \\
-Start delay $U$=90 & .420 & .814 & .894 & \textbf{.909} & .415 & .814 & .892 & \textbf{.905} \\
-Service CV $\times$0.5 & .616 & \textbf{.948} & .904 & .916 & .603 & \textbf{.945} & .901 & .912 \\
-Service CV $\times$1.5 & .638 & .868 & .901 & \textbf{.916} & .631 & .863 & .901 & \textbf{.911} \\
-Traffic var.\ $\times$2 & .625 & .897 & .903 & \textbf{.920} & .614 & .894 & .902 & \textbf{.914} \\
-Slot width 30 & .337 & .720 & .889 & \textbf{.900} & .340 & .721 & .886 & \textbf{.899} \\
-Slot width 90 & .795 & \textbf{.960} & .924 & .932 & .788 & \textbf{.957} & .918 & .931 \\
-Norm 750 HH/veh. & .646 & \textbf{.931} & .906 & .921 & .651 & \textbf{.927} & .911 & .918 \\
-Depot farthest & .592 & .896 & .895 & \textbf{.907} & .621 & .898 & .909 & \textbf{.921} \\
+Base case               & .625 & .902 & .908 & \textbf{.923} & .611 & .899 & .907 & \textbf{.914} \\
+Start delay $U$=30      & .834 & .930 & .925 & \textbf{.937} & .832 & .929 & .922 & \textbf{.936} \\
+Start delay $U$=90      & .420 & .814 & .895 & \textbf{.911} & .413 & .812 & .896 & \textbf{.906} \\
+Service CV $\times$0.5  & .616 & \textbf{.948} & .908 & .921 & .603 & \textbf{.946} & .906 & .916 \\
+Service CV $\times$1.5  & .638 & .868 & .907 & \textbf{.920} & .627 & .866 & .908 & \textbf{.914} \\
+Traffic var.\ $\times$2 & .625 & .897 & .907 & \textbf{.923} & .611 & .897 & .907 & \textbf{.916} \\
+Slot width 30           & .337 & .720 & .892 & \textbf{.901} & .336 & .720 & .891 & \textbf{.895} \\
+Slot width 90           & .795 & \textbf{.960} & .926 & .934 & .791 & \textbf{.959} & .922 & .932 \\
+Norm 750 HH/veh.        & .641 & \textbf{.926} & .905 & .918 & .651 & \textbf{.927} & .911 & .918 \\
+Depot farthest          & .592 & .895 & .898 & \textbf{.911} & .621 & .898 & .911 & \textbf{.923} \\
 \bottomrule
 \end{tabular}
 \end{table}

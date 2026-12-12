@@ -41,7 +41,9 @@ factors equal to one):
 \end{equation}
 subject to every point being visited once, at most $Q=1{,}000$ households per vehicle, and every nominal service
 start within $[0,270]$ minutes. Here $c_{jk}$ is the road distance and $T_v$ the nominal duration of route $v$. We
-solve it with the OR-Tools routing library~\cite{ortools_routing} using guided local search. A
+solve it with the OR-Tools routing library~\cite{ortools_routing}: a first feasible plan is built by a
+construction heuristic and then improved by guided local search for a fixed budget of 1,000 solutions. A
+fixed budget rather than a time limit makes the routes, and hence every result, identical on any machine. A
 \emph{distance-first} design uses $\lambda=0$, which is current practice. A \emph{workload-balanced} design uses
 $\lambda=300$ metres per minute of the longest route, which evens out route durations at a small cost in
 distance. In the synthetic wards the status quo assigns one vehicle to each microplan block and orders its points
@@ -75,7 +77,7 @@ travel factors, which gives a median forecast $m_j$ for every point $j$ not yet 
 
 A first version set the new slot end at the 90th percentile of these forecast draws. It \emph{lowered}
 reliability (Section~\ref{sec:res-update}), because the draws ignore the error in $\hat r_v$: re-announced slots were
-kept only about 71\% of the time. We therefore calibrate the forecast with split conformal
+kept only about 72\% of the time. We therefore calibrate the forecast with split conformal
 prediction~\cite{angelopoulos2023conformal}. The TRAIN days are split in two halves. The first half supplies the
 forecast draws. On the second half the same procedure is run without changing any slot, and the residuals
 $e=A_j-m_j$ between actual arrival and median forecast are recorded. Residuals are grouped by route $v$ and by

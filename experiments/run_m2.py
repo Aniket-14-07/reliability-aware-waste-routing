@@ -37,7 +37,7 @@ def part1():
     for name, inst in insts:
         ex, _, n_feas = exact_solve(inst)
         t = time.time()
-        plan, info = solve_model_a(inst, time_limit_s=1)
+        plan, info = solve_model_a(inst, time_limit_s=1, solution_limit=0)
         rows.append({
             "instance": name, "exact_feasible_plans": n_feas,
             "exact_km": None if ex is None else round(plan_distance(inst, ex), 4),
@@ -66,7 +66,8 @@ def part2():
         for mh in ["GUIDED_LOCAL_SEARCH", "SIMULATED_ANNEALING"]:
             for tl in [10, 30]:
                 t = time.time()
-                plan, info = solve_model_a(inst, time_limit_s=tl, first_solution=fs, metaheuristic=mh)
+                plan, info = solve_model_a(inst, time_limit_s=tl, first_solution=fs, metaheuristic=mh,
+                                             solution_limit=0)
                 row = {"first_solution": fs, "metaheuristic": mh, "time_limit_s": tl,
                        "status": info["status"], "wall_s": round(time.time() - t, 1)}
                 if plan is not None:
@@ -76,7 +77,7 @@ def part2():
                 runs.append(row)
                 print("  ", row)
     # one long run as the reference
-    plan, info = solve_model_a(inst, time_limit_s=120)
+    plan, info = solve_model_a(inst, time_limit_s=120, solution_limit=0)
     row = {"first_solution": "PATH_CHEAPEST_ARC", "metaheuristic": "GUIDED_LOCAL_SEARCH", "time_limit_s": 120,
            "status": info["status"], "distance_km": round(info["distance_km"], 3), "trucks_used": info["trucks_used"]}
     runs.append(row); print("  ", row)
