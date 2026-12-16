@@ -1,17 +1,18 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We studied what it takes for a city to publish reliable collection times for door-to-door waste collection. On a
-real two-ward case in Bengaluru and 30 synthetic wards, slots read from a deterministic timetable are kept on only
-about 61\% of visits, and reliability falls with a household's position in the route (RQ1). Setting every slot end
-at the same quantile of simulated arrival raises the on-time share to about 90\% and cuts the gap between the best-
-and worst-served neighbourhoods by two thirds. Balancing vehicle workloads finishes more visits before 11:00 for
-0.7--1.1~km of extra driving per ward. The price is that slots are announced a few minutes later than the typical
-arrival (RQ2). A single mid-morning re-announcement adds 0.7--1.5 points of reliability, but only if its forecast is calibrated on past days; uncalibrated, it does harm (RQ3).
+We investigated how cities can publish reliable times for door-to-door waste collection. Slots derived from a
+deterministic schedule are kept on only around 61\% of visits, and reliability decreases with a household's position
+along the collection route (RQ1). Setting every slot end at the same quantile of simulated arrival times boosts
+reliability to around 90\%. It also reduces by two thirds the difference in service between the most and least well
+served areas. Limiting vehicle workloads allows more collections to be completed by 11:00, requiring at most
+\textasciitilde1.1~km of extra driving per ward. Slots are then published a few minutes after the typical arrival
+time (RQ2). Re-calculating slot times once in mid-morning boosts reliability by 0.7 to 1.5 points -- but only if
+the forecast is calibrated on past days. Uncalibrated re-calculations make reliability worse (RQ3).
 
-Future work should estimate the variability inputs from GPS records as they become available, extend the analysis
-to the whole city, let the update also re-route vehicles, and choose the reliability target together with
-residents.
+Future work should estimate the variability parameters (from GPS data where possible), broaden the analysis to
+cover entire cities, and allow vehicle routes to be re-calculated along with the slots. Policy makers and residents
+should decide together on the appropriate reliability level.
 
 \section*{Acknowledgment}
-The authors thank OpenCity and the OpenStreetMap contributors for open data.
+We gratefully acknowledge OpenCity and the OpenStreetMap community for providing freely available data.

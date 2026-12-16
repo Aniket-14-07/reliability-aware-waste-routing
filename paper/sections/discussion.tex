@@ -2,46 +2,50 @@
 \label{sec:discussion}
 
 \subsection{Why Timetable Slots Fail, and What Fixes Them}
-Two mechanisms explain the results. The first is bias. A deterministic timetable assumes that everything starts on
-time, so with an average start delay of half a slot width most promises are broken from the second stop onwards.
-Planning with expected values (A+) removes this bias and recovers most of the loss, which is why A+ is a
-necessary benchmark: Model A alone would overstate the value of simulation. The second mechanism is
-accumulation. Uncertainty adds up along a route, so a slot of fixed width covers a shrinking share of the arrival
-distribution as the route goes on. No single correction to a timetable can fit every position. Setting each slot
-end at the same quantile of simulated arrival (Model B) does, and this is what equalises reliability across
-neighbourhoods and route positions. The cost is explicit and modest: slots are announced a few minutes later
-than the typical arrival, and late-route households may wait for the vehicle.
+Two mechanisms account for unreliable service. First, a deterministic schedule presumes perfect punctuality. With an
+average start delay of half the slot width, most commitments fail from the second collection point onwards.
+Planning with expected values (A+) removes this bias and recovers much of the lost reliability, which is why A+ is
+a necessary benchmark: Model A alone would overstate the value of simulation. Second, as a vehicle moves along its
+route, variability accumulates. Consequently, a fixed-width slot covers a progressively smaller share of the
+distribution of arrival times. No single correction to a timetable can fit every position. Setting each slot end at
+the same quantile of simulated arrival times (Model B), however, gives uniform reliability across both areas and
+route positions. The compromise is that slots are published slightly later than the typical arrival, so households
+late in a route may need to wait for the vehicle.
 
-Choosing a common target rather than maximising the average is a deliberate equity choice in the sense of
-Rawls-type criteria in operational research~\cite{karsu2015inequity}. Our code also contains an alternative that
-centres slots on the median forecast and updates them at 08:00. On the real wards it reaches a higher average
-on-time share (0.92--0.94) but leaves first-to-last gaps of 0.07--0.10, against 0.00--0.02 for Model C. A city that
-publishes times to all residents should prefer the equal promise.
+Deliberately choosing a common reliability target (rather than maximising average reliability) is a conscious
+decision to promote fairness -- akin to the Rawls-type principles used in operational
+research~\cite{karsu2015inequity}. Our code also provides an alternative in which slots are centred on the median
+forecast arrival and updated at 08:00. For the real wards, this gives a higher average on-time share (0.92--0.94)
+than Model C, but leaves larger first-to-last differences along routes (0.07--0.10, compared to 0.00--0.02 for Model
+C). Overall, a city that publishes times to all households should adopt the approach that makes the same promise to
+everyone.
 
 \subsection{Recommendations}
 \begin{enumerate}
-\item \emph{Do not publish times read from an ideal timetable.} Ignoring the average start delay is the largest
-single source of broken promises.
-\item \emph{Set each slot end at a common reliability target} computed from simulated or recorded arrivals.
-This makes reliability equal across neighbourhoods and robust to narrow slots and long delays.
-\item \emph{Cap the workload per vehicle} to finish collection by 11:00. In our data this more than halves late visits and
-cuts the heaviest load by a third for at most about 1~km of extra driving per ward.
-\item \emph{Re-announce once at mid-morning only with a calibrated forecast.} Calibrated on past days, the update
-adds a little reliability and earlier promises; an uncalibrated update makes promises worse.
-\item \emph{Use a simple expected-value timetable only when variability is low or slots are wide}, and check that
-condition with data.
-\item \emph{Track the vehicles.} The 2026 Rules call for online tracking of waste management~\cite{pib2026swm};
-vehicle GPS records would turn the assumed variability in this study into measured inputs.
+\item \emph{Do not base published collection times on an ideal schedule.} Ignoring the average start delay is the
+biggest cause of failed commitments.
+\item \emph{Set all slots to end at a common reliability level} (derived from either simulated or recorded arrival
+times). This ensures uniform reliability across areas and makes the promise robust to narrow slots and long delays.
+\item \emph{Limit the workload of each vehicle} so that collection is complete by 11:00. In our data this more than
+halves late visits and, for up to about 1~km of extra driving per ward, cuts the heaviest vehicle load by a third.
+\item \emph{Update slot times just once, in mid-morning, using a calibrated forecast.} This increases reliability
+slightly and allows earlier promises. Updating without calibration, however, makes reliability worse.
+\item \emph{Only use a simple expected-value plan where variability is low (or slots are wide)}, and check that this
+holds using your own data.
+\item \emph{Monitor the vehicles.} The 2026 Rules call for online tracking of waste management~\cite{pib2026swm}.
+Vehicle GPS data could then be used to measure (rather than assume) the variability, as had to be done here.
 \end{enumerate}
 
 \subsection{Limitations}
-The variability of start times, service and traffic is assumed, because no tracking data exist. We bounded it with
-a sensitivity analysis, but the absolute numbers should be re-estimated once GPS data are available. Population
-comes from Census 2011 and the block structure from a single 2017 ward microplan; recent growth would increase
-workloads. The depot is a placeholder. Each collection point aggregates the streets of about 230 households, so a
-real street-level timetable would be finer. We assume that residents are ready at the slot start and that vehicles
-wait for it, and we do not model disposal trips or how residents adapt to published times. Random factors are
-independent, which may understate days on which everything goes wrong together. The 90\% target is a policy
-parameter; another target trades reliability against later promises. Routes come from a heuristic with a fixed
-search budget: they are reproducible exactly but not guaranteed to be optimal. Finally, conformal calibration
-assumes that test days resemble the training days; after a change in operations the offsets must be recomputed.
+Variability in vehicle start times, service times and traffic was assumed, as no vehicle tracking data were
+available; it should be re-estimated once GPS data are available. Populations were obtained from Census 2011, and a
+single 2017 ward microplan was used to define blocks -- so workloads may be higher now due to more recent population
+growth. Similarly, the depot location is a placeholder. Each collection point represents the streets of
+approximately 230 households; in practice a city would develop a more detailed street-level schedule. We assumed
+that residents are ready at the start of each slot and that vehicles wait for them, and we do not model how residents
+respond to published slot times. We also assumed that the random factors are independent, which may understate days
+on which several things go wrong together. The 90\% reliability level is a policy parameter; other levels trade
+reliability against later promises. Routes were generated by a heuristic search with a fixed solution budget -- so
+while they can be reproduced exactly, they are not guaranteed to be optimal. Finally, conformal calibration assumes
+that the days on which slots are re-calculated resemble the days used to calibrate them; after any change in
+collection practice, the offsets must be re-calculated.
