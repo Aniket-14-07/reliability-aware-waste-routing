@@ -1,4 +1,4 @@
-# Paper — draft v3 (12 Dec 2026)
+# Paper — final draft v4 (16 Dec 2026)
 
 | File | What |
 |---|---|
