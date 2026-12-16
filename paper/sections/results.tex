@@ -4,23 +4,25 @@
 \subsection{Real Wards}
 \label{sec:res-real}
 Table~\ref{tab:real} reports the two real wards and Fig.~\ref{fig:position} shows reliability by route position.
-Model~A keeps the promise on 61--62\% of visits (RQ1). Its failure is systematic. The timetable assumes that
-vehicles leave at 06:30, but the average start delay is 30 minutes, half the slot width. Only the first point of a
-route is reliable (0.93); from the second point on, on-time probability falls to about 0.5. On average Model A
-announces slots 22--23 minutes \emph{earlier} than the typical arrival.
+Model A fulfils its commitment for 61--62\% of visits (RQ1). However, there is a consistent pattern to where Model A
+fails. The schedule presumes that vehicles depart at 06:30, but the mean start delay is 30~min (half the slot
+width). Only the first stop along each route achieves high reliability (0.93). From the second stop onwards, the
+probability of arriving on time falls to around 0.5. On average, Model A publishes slots 22--23~min \emph{earlier}
+than the typical arrival.
 
-The expected-value timetable A+ removes most of this bias and reaches 0.90, but its reliability still falls along
-the route. The last stops are kept 82--85\% of the time against 99\% for the first, a first-to-last gap of
-0.15--0.17. Model~B holds every position close to the 90\% target. The gap shrinks to 0.03--0.04, and the
-worst-served point rises from 0.79--0.80 (A+) to 0.88. Model~C raises the on-time share by a further 1.5
-points in Dodda Bidarakallu and 0.8 points in Nagasandra (paired 95\% intervals $\pm0.14$ points) and removes the
-remaining position gap (0.00 and 0.02). It re-announces six to seven slots per ward per day. Balanced routes add
-1.02~km (2.7\%) and 1.12~km (4.4\%) of driving.
+Model A+ largely corrects this early announcement and achieves a reliability of 0.90. However, like Model A, its
+reliability falls along routes. Last stops are kept only 82--85\% of the time (compared to 99\% for first stops),
+giving a first-to-last difference of 0.15--0.17. Model B keeps every position close to the 90\% target. The
+first-to-last difference shrinks to 0.03--0.04, and the least reliably served point improves from 0.79--0.80 (A+) to
+0.88. Model C further raises the on-time share by 1.5 points (Dodda Bidarakallu) and 0.8 points (Nagasandra), with
+paired 95\% intervals of $\pm0.14$ points, and removes the remaining first-to-last difference (0.00 and 0.02). Six to
+seven slots are re-published per ward per day under Model C. Balanced routes increase total vehicle distance by
+1.02~km (2.7\%) and 1.12~km (4.4\%).
 
-Route design and slot rule can be separated here because every rule was also applied to the distance-first
-routes. Equal-reliability slots on distance-first routes give almost the same on-time share (0.903 and 0.901)
-and position gap (0.03--0.04) as on balanced routes (0.908 and 0.907). In the real wards, the improvement in reliability and in
-equality between route positions therefore comes from the slot rule.
+Because every slot rule was also applied to the distance-first routes, the effects of route design and slot rule
+can be separated. Equal-reliability slots on distance-first routes give almost the same on-time share (0.903 and
+0.901) and first-to-last difference (0.03--0.04) as on balanced routes (0.908 and 0.907). Hence, in the real wards,
+it is the slot rule that drives the improvement in both reliability and its evenness along routes.
 
 \begin{table*}[t]
 \caption{Real Wards: 60-Minute Slots, 2,000 Test Days}
@@ -60,18 +62,19 @@ position in the route (mean over routes; 2,000 test days). The grey line marks t
 
 \subsection{Thirty Synthetic Wards}
 \label{sec:res-syn}
-Table~\ref{tab:syn} and Fig.~\ref{fig:tradeoff} confirm the pattern across 30 synthetic wards (RQ2). Model~B
-keeps 90.6\% of promises against 60.7\% for Model~A and 88.3\% for A+. The neighbourhood gap falls from 0.144
-(A) and 0.121 (A+) to 0.049. Model B beats A+ on the gap in all 30 wards and on the on-time share in 29. The price is
-the promise: Model~B announces slots on average 6.5 minutes later than the typical arrival, 5.5 minutes later than
-A+. Balanced workloads cost 0.66~km per ward (1.4\%). They reduce the heaviest vehicle load from 1,808 to 1,178
-households and the share of visits after 11:00 from 9.4\% to 4.1\%.
+As shown in Table~\ref{tab:syn} and Fig.~\ref{fig:tradeoff}, Model B keeps 90.6\% of its promises, compared to
+60.7\% (A) and 88.3\% (A+) (RQ2). The neighbourhood gap falls from 0.144 (A) and 0.121 (A+) to just 0.049. Model B
+outperforms A+ on the neighbourhood gap in all 30 synthetic wards, and on the on-time share in 29. Model B publishes
+slots on average 6.5~min later than the typical arrival, which is 5.5~min later than A+. Balanced workloads add
+0.66~km per ward (1.4\%) of driving. They also reduce the heaviest vehicle load from 1,808 to 1,178 households, and
+reduce visits after 11:00 from 9.4\% to 4.1\%.
 
-As in the real wards, the slot rule drives reliability and equity. Equal-reliability slots on the status-quo blocks
-give 0.905 on time and a gap of 0.050, practically the same as on balanced routes. Balancing contributes the
-workload and 11:00 effects above and promises that are 1.7 minutes earlier (8.2 versus 6.5 minutes of promise
-shift). Timetable slots, by contrast, become \emph{less} equal on balanced routes (gap 0.267), probably because
-blocks then share routes and some blocks fall mostly into late, unreliable route positions.
+As in the real wards, the slot rule controls both reliability and fairness. Equal-reliability slots on the status
+quo blocks give almost identical results to balanced routes -- an on-time share of 0.905 and a neighbourhood gap of
+0.050. Balancing adds the workload and 11:00 benefits noted above, along with earlier promises (by 1.7~min: 8.2
+versus 6.5~min of promise shift). Timetable slots, however, become \emph{less} equal on balanced routes (gap 0.267).
+A likely reason is that blocks then share routes, and some blocks end up mostly in late, less reliable route
+positions.
 
 \begin{table}[t]
 \caption{Thirty Synthetic Wards: 60-Minute Slots}
@@ -135,17 +138,18 @@ the same ward. (b) On-time share of the slots that were re-announced; the dashed
 
 \subsection{Slot Width and Sensitivity}
 \label{sec:res-sens}
-Figure~\ref{fig:width} varies the slot width. With 30-minute slots, the timetable keeps 34\% of promises and A+ 71\%,
-whereas Models B and C stay at 0.89--0.90; the price is promises about 20 minutes later than the typical arrival.
-With 90-minute slots every rule except A exceeds 0.92, and A+ is slightly ahead (0.942 against 0.925 for B and
-0.936 for C).
+Fig.~\ref{fig:width} varies the slot width. With 30-minute slots, Model A keeps 34\% of its promises (and A+ 71\%),
+whereas Models B and C remain at 0.89--0.90. Their slots are then published around 20~min later than the typical
+arrival. With 90-minute slots, every model apart from A exceeds 0.92, and A+ performs slightly better (0.942) than
+Models B (0.925) and C (0.936).
 
-Table~\ref{tab:sens} varies the assumptions without data. Model C has the highest on-time share in 14 of 20 cases.
-A+ is best in the other six, all of them easy conditions: halved service variability, 90-minute slots, and a
-750-household fleet norm, where A+ reaches 0.93--0.96. Models B and C stay between 0.891 and 0.937 in every case,
-while A+ ranges from 0.72 to 0.96. It falls to 0.81 when start delays reach 90 minutes and to 0.72 with 30-minute
-slots. Moving the depot to the farthest point changes no conclusion. Models B and C hit a \emph{target}; they do
-not maximise the average. Their value lies in holding that target under every condition tested.
+In the sensitivity analysis for assumptions without data (Table~\ref{tab:sens}), Model C achieves the highest on-time
+share in 14 of 20 cases. In the remaining six (all relatively easy conditions -- reduced service variability,
+90-minute slots and a planning norm of 750 households per vehicle), A+ performs best. Models B and C stay between
+0.891 and 0.937 across all cases, while A+ varies between 0.72 and 0.96. A+ drops to 0.81 when start delays increase
+to 90~min, and to 0.72 with 30-minute slots. Moving the depot to the farthest location does not alter the findings.
+Models B and C achieve a \emph{target} level of performance; they do not maximise average performance. Their merit is
+that they hold this target across every case analysed.
 
 \begin{figure}[t]
 \centering

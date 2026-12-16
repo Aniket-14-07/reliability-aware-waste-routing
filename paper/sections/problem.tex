@@ -2,31 +2,33 @@
 \label{sec:problem}
 
 \subsection{Study Area and Data}
-The case study covers two adjacent wards in the west of Bengaluru under the 2025 delimitation of the Greater
-Bengaluru Authority: Nagasandra and Dodda Bidarakallu~\cite{opencity2025wards}. Figure~\ref{fig:map} shows the
-area. The drivable road network was taken from OpenStreetMap~\cite{osm} with OSMnx~\cite{boeing2017osmnx}
-(5,901 nodes and 14,837 directed edges, including a 500~m buffer). Streets with house frontage were grouped into
-60 \emph{collection points}, 30 per ward, by length-weighted $k$-means on street-segment midpoints. Each point is
-placed at the road junction nearest its cluster centre and stands for the households along its streets. Ward
-population (Census 2011~\cite{census2011}, as distributed with the ward boundaries) was spread over points in
-proportion to street length and converted to households with the Census 2011 household size of the corresponding
-former wards (3.71 persons per household). This gives 6,945 households in Dodda Bidarakallu and 6,731 in
-Nagasandra. Service at a point takes 0.2 minutes per household, so about 46 minutes on average. Base travel times
-are shortest paths on the network with assumed loaded-vehicle speeds of 10--25 km/h by road type.
+This case study considers two neighbouring wards (Nagasandra and Dodda Bidarakallu~\cite{opencity2025wards}) within
+the 2025 Greater Bengaluru Authority boundaries. Fig.~\ref{fig:map} illustrates these wards. Roads were obtained from
+OpenStreetMap~\cite{osm} (with OSMnx~\cite{boeing2017osmnx}) -- providing 5901 nodes and 14837 directed links (with a
+500~m buffer). Street segments were then clustered into 60 collection points (30 in each ward) using
+length-weighted $k$-means on their mid-points. Each point is located at the road intersection closest to the centre
+of its cluster and represents the homes on that set of streets. Ward populations (from Census
+2011~\cite{census2011}, allocated according to ward boundaries) were allocated to the points in proportion to street
+segment lengths. These were then converted to numbers of households using the Census 2011 mean number of people per
+household for the respective former wards (3.71). Thus there are 6945 and 6731 households in Dodda Bidarakallu and
+Nagasandra respectively. Service takes 0.2~min per household, giving an average service time of
+\textasciitilde46~min per point. Base times between points are calculated as shortest paths across the road network,
+assuming vehicle speeds of 10--25~km/h for different road types.
 
-Each ward runs its own fleet, as contracts are ward-wise. Vehicles leave the depot at 06:30 and households should
-be served by 11:00, giving a 270-minute window. A vehicle serves at most 1,000 households (the planning norm),
-which gives 7 vehicles per ward; Dodda Bidarakallu needs an eighth vehicle for a feasible plan. The real mustering
-point is not public, so the depot is placed at the network node nearest the household-weighted centre, and a
-sensitivity case moves it to the farthest point. Table~\ref{tab:data} lists every input with its status.
+Each ward operates its own fleet of vehicles. These vehicles leave from a depot at 06:30 and seek to visit all homes
+within a 270-minute window (by 11:00). Up to 1000 homes can be visited by one vehicle (the planning norm), leading to
+a requirement for 7 vehicles per ward. An extra vehicle is needed to obtain a feasible solution for Dodda
+Bidarakallu. The actual depot site is not public, so it is placed at the network node nearest to the
+household-weighted centre of gravity. As part of the sensitivity analysis, the depot was also placed at the farthest
+network node. All information used is given in Table~\ref{tab:data}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_map.pdf}
-\caption{Study area: Nagasandra and Dodda Bidarakallu wards (OpenStreetMap network in grey). Circles are the 60
-collection points, sized by households. Lines join the points in the order each vehicle visits them; vehicles drive on
-the road network. (a) Distance-first routes used by Model A. (b) Workload-balanced routes used by Models B
-and C.}
+\caption{Study area: Nagasandra and Dodda Bidarakallu wards (OpenStreetMap network in grey). Circles represent the
+60 collection points (scaled according to number of homes). Lines show the sequence in which vehicles visit these
+points; vehicles travel along roads. (a) Routes used by Model A, prioritising distance travelled. (b) Routes used by
+Models B and C, balancing workloads across vehicles.}
 \label{fig:map}
 \end{figure*}
 
@@ -92,11 +94,11 @@ p_i=\frac{1}{|\Omega|}\sum_{\omega\in\Omega}\1\{B_i(\omega)\le a_i+W\},\qquad
 R=\frac{1}{|N|}\sum_{i\in N}p_i .
 \label{eq:pi}
 \end{equation}
-Equity is measured on the residents' side. A \emph{neighbourhood} is a microplan block, the area historically
-served by one vehicle; it keeps the same households under every plan. With $R_b$ the on-time share of block $b$,
-the \emph{neighbourhood gap} is $\max_b R_b-\min_b R_b$, the range measure from the equity
-literature~\cite{marsh1994equity}. We also report the worst point $\min_i p_i$, the gap between the first and the
-last point of routes, the mean minutes late $\E[\max(0,B_i-a_i-W)]$, and the \emph{promise shift}: the mean of
-$a_i+W/2-\tilde{A}_i$, where $\tilde{A}_i$ is the median arrival. A positive promise shift means slots are
-announced later than the typical arrival, which is the price of reliability. Operational measures are distance,
-the heaviest vehicle load, and the share of visits after 11:00.
+Equity relates to households. A \emph{neighbourhood} is a microplan block, the area historically covered by one
+vehicle. For block $b$, $R_b$ denotes the proportion of on-time visits. The \emph{neighbourhood gap} is
+$\max_b R_b-\min_b R_b$ (the range measure from the equity literature~\cite{marsh1994equity}). We also report the
+least favourable point ($\min_i p_i$), the difference between the first and last points along routes, the average
+number of minutes late ($\E[\max(0,B_i-a_i-W)]$) and the \emph{promise shift} -- the average value of
+$a_i+W/2-\tilde{A}_i$, where $\tilde{A}_i$ is the median arrival time. A positive promise shift indicates that slots
+are published later than the usual arrival time -- the cost of ensuring reliable service. Operational measures
+include distance travelled, the heaviest vehicle load and the proportion of visits made after 11:00.

@@ -1,49 +1,55 @@
 \section{Introduction}
 \label{sec:intro}
 
-Collecting household waste is one of the few services a city delivers to every doorstep every day. Cities
-worldwide generate about two billion tonnes of solid waste a year, and collection is the first link in every
-management chain that follows it~\cite{kaza2018whatawaste}. In India the Solid Waste Management Rules, 2026,
-which replaced the 2016 Rules from 1 April 2026, require local bodies to collect segregated waste from every
-household and to track all stages of waste management online~\cite{moefcc2026swm,pib2026swm}.
+Household waste collection is one of only a small number of services that cities provide to every house on a daily
+basis. Approximately 2 billion tonnes of solid waste is generated globally each year -- and waste collection
+constitutes the initial step in all further waste handling procedures~\cite{kaza2018whatawaste}. According to
+India's Solid Waste Management Rules (in force from 1st April 2026, replacing rules that had been in force since
+2016), local governments must collect (sorted) waste from all houses and record electronically all aspects of
+waste handling~\cite{moefcc2026swm,pib2026swm}.
 
-In Bengaluru, door-to-door collection is done each morning by small auto tippers, each serving a block of several
-hundred to over two thousand households. The city's waste agency plans on roughly 750 households per
-vehicle~\cite{dh2026norm}. Residents must hand over segregated waste in person, so \emph{when} the vehicle comes
-matters as much as \emph{whether} it comes. Residents repeatedly report that vehicles do not visit on
-schedule~\cite{dh_irregular}. In July 2026 the agency stated that none of the city's 5,150 auto tippers carried a GPS
-device, and linked this gap to complaints of irregular collection and illegal dumping~\cite{newskarnataka2026gps}.
-GPS pilots began in August 2026~\cite{cw2026pilot}. Once vehicles are tracked, a natural next step is to publish
-a collection time for every street, much as parcel carriers quote delivery windows.
+In Bengaluru, small auto-tippers conduct door-to-door waste collection every morning. Each vehicle serves between
+several hundred and over 2000 homes. The city's waste authority plans collections for around 750 homes per
+vehicle~\cite{dh2026norm}. Residents must present their separated waste to vehicles for collection. As such, both
+timely and regular vehicle visits are important. Residents frequently state that vehicles fail to come at scheduled
+times~\cite{dh_irregular}. In July 2026 the city's waste authority noted that none of its 5150 auto-tippers had GPS
+tracking equipment -- linking this to reports of non-scheduled vehicle visits and illegal waste
+disposal~\cite{newskarnataka2026gps}. GPS tracking was subsequently piloted from August 2026~\cite{cw2026pilot}.
+Once vehicles are GPS-monitored, it is natural to then seek to provide residents with specific times for waste
+collection -- similar to how companies provide time windows for delivering goods to customers.
 
-A published time is a promise, and a promise is useful only if it is kept. For a public service it must also be
-kept \emph{equally}: a plan that is punctual for streets near the start of a route and unreliable for streets at
-its end treats some neighbourhoods worse than others every day. Existing routing work for waste collection in
-India minimises distance or cost~\cite{das2015kolkata,kala2023delhi,priyadarshi2023dynamic}. The literature on
-promised time windows, mostly for commercial deliveries, optimises cost or a service level for a given
-customer set~\cite{jabali2015sitw,vareias2019reliability,ehmke2015service}. Neither tells a municipality how to set
-collection times that residents can rely on.
+Providing such times constitutes a commitment. And for a publicly-provided service, such commitments need to be
+consistently upheld for everyone. Presently, however, some areas are treated less favourably than others -- with
+vehicles being more punctual at some points along routes than at others. Existing Indian waste collection route
+planning focuses on minimising either distance travelled or
+costs~\cite{das2015kolkata,kala2023delhi,priyadarshi2023dynamic}. Much of the existing literature concerned with
+defining time windows for commitments (primarily for private sector use) optimises costs or service quality for a
+specified set of customers~\cite{jabali2015sitw,vareias2019reliability,ehmke2015service}. But none provides guidance
+to cities on how to define reliable time windows for waste collection.
 
-This paper addresses three research questions.
+We investigate:
 \begin{enumerate}
-\item[\textbf{RQ1}] How reliable are collection slots read from a deterministic timetable when start times,
-service times and traffic vary from day to day?
-\item[\textbf{RQ2}] Can routing and slot design make the promise both reliable and equal across neighbourhoods,
-and at what cost in distance and in how late the promise is?
-\item[\textbf{RQ3}] Does one mid-morning re-announcement of the remaining slots improve the promise?
+\item[\textbf{RQ1}] How well can time windows be maintained (from a pre-defined schedule) when start times, service
+durations and traffic conditions differ from day to day?
+\item[\textbf{RQ2}] Can both reliable and equitable (across areas) time windows be achieved through appropriate
+route and window design? And at what additional cost (in terms of extra distance travelled and later time windows)?
+\item[\textbf{RQ3}] Does adding a second time window announcement (mid-morning) help to further improve service?
 \end{enumerate}
 
-Our contributions are as follows. (i) We frame published collection slots as self-imposed time
-windows~\cite{jabali2015sitw} for a municipal service, with on-time reliability and its spread across
-neighbourhoods and route positions as the primary measures. (ii) We compare three planning models: current
-practice; a reliability-aware static plan with \emph{equal-reliability} slots; and the same plan with a
-mid-morning update whose forecast is calibrated by split conformal prediction~\cite{angelopoulos2023conformal}.
-We show that the calibration is necessary: the uncalibrated update makes promises worse. (iii) We evaluate the
-models on a real two-ward case built from open data and on 30 synthetic wards calibrated on municipal ward
-microplans, with held-out test days, common random numbers and a sensitivity analysis. (iv) We turn the results into
-recommendations for publishing collection times. Code and data are openly available at \url{https://github.com/Aniket-14-07/reliability-aware-waste-routing}.
+\textit{Contributions.} (i) We define published waste collection time windows as self-imposed
+windows~\cite{jabali2015sitw} for a public service. Timely service reliability (and its distribution across areas
+and along routes) are the key evaluation criteria. (ii) We analyse three approaches for defining time windows:
+existing practice; a reliability-aware static approach which defines time windows with uniform reliability; and
+this latter approach together with a second mid-morning window announcement (whose time windows are predicted
+using a split conformal prediction calibration approach~\cite{angelopoulos2023conformal}). We demonstrate that
+calibration is important -- without it, commitment maintenance is compromised. (iii) Models are evaluated using both
+a real-world (two-ward) example (constructed using open source data) and 30 synthetically-generated wards (based on
+real city ward micro-plans). Both use held-out test days and the same random numbers for every model. Finally, (iv)
+we derive practical guidance for cities wishing to define time windows for waste collection. Software and data are
+available at \url{https://github.com/Aniket-14-07/reliability-aware-waste-routing}.
 
-Section~\ref{sec:related} reviews related work. Section~\ref{sec:problem} describes the setting, data and
-uncertainty model, Section~\ref{sec:models} the three models, and Section~\ref{sec:experiments} the experimental
-design. Section~\ref{sec:results} reports results, Section~\ref{sec:discussion} discusses implications and
-limitations, and Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:related} summarises relevant prior work. Section~\ref{sec:problem} outlines the study context, data
+and modelling of uncertainty. Section~\ref{sec:models} details the three approaches analysed.
+Section~\ref{sec:experiments} describes the experimental evaluation. Results are presented in
+Section~\ref{sec:results}. Implications and constraints are discussed in Section~\ref{sec:discussion}.
+Section~\ref{sec:conclusion} concludes.

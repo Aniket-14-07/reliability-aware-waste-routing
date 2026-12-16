@@ -1,7 +1,7 @@
 \section{Planning Models}
 \label{sec:models}
 
-Each model combines a routing design with a slot rule (Table~\ref{tab:models}). Figure~\ref{fig:framework}
+Each model combines a routing design with a slot rule (Table~\ref{tab:models}). Fig.~\ref{fig:framework}
 shows how plans are built and tested.
 
 \begin{figure}[t]
@@ -68,27 +68,30 @@ receive later slots, which is the cost of the promise.
 \end{itemize}
 
 \subsection{Calibrated 08:00 Update (Model C)}
-Model C starts from Model B's slots and re-announces them once, at $\theta=$ 08:00 (90 minutes into the shift),
-using only what is observable by then: which points each vehicle has started and when. Algorithm~\ref{alg:update}
-gives the procedure. For each vehicle the planner estimates its slowdown so far, $\hat r_v$, as the ratio of
-observed to nominal time between its first and last started points (clipped to $[0.5,3]$; $\hat r_v=1$ if fewer
-than two points have started). It then rolls the rest of the route forward over $M$ forecast draws of service and
-travel factors, which gives a median forecast $m_j$ for every point $j$ not yet started.
+Model C builds on Model B's slots and reissues them once, at $\theta=$ 08:00 (90 minutes into the shift), using only
+information known up to that time -- namely which points each vehicle has started and when. As described in
+Algorithm~\ref{alg:update}, for each vehicle the planner estimates how much it has slowed down, $\hat r_v$, as the
+ratio of observed to nominal time between its first and last started points (clipped to $[0.5,3]$; if fewer than two
+points have started, $\hat r_v=1$). The remaining points along each vehicle's route are then projected ahead using
+$M$ simulated future values of service and travel times, producing a median forecast $m_j$ for each point $j$ not
+yet started.
 
-A first version set the new slot end at the 90th percentile of these forecast draws. It \emph{lowered}
-reliability (Section~\ref{sec:res-update}), because the draws ignore the error in $\hat r_v$: re-announced slots were
-kept only about 72\% of the time. We therefore calibrate the forecast with split conformal
-prediction~\cite{angelopoulos2023conformal}. The TRAIN days are split in two halves. The first half supplies the
-forecast draws. On the second half the same procedure is run without changing any slot, and the residuals
-$e=A_j-m_j$ between actual arrival and median forecast are recorded. Residuals are grouped by route $v$ and by
-$h$, the number of points between the vehicle and point $j$ ($h=1,2,3,\geq 4$). The calibrated slot end is
+Initially we set the end of each reissued slot at the 90th percentile of these forecasts. However, this
+\emph{reduced} reliability (Section~\ref{sec:res-update}), since the forecasts do not take account of the
+uncertainty in $\hat r_v$ -- only \textasciitilde72\% of reissued slots were kept. Instead we use split conformal
+prediction~\cite{angelopoulos2023conformal} to calibrate the forecasts. The TRAIN days are divided into two parts.
+The first part supplies the forecast draws. On the second part the same process is repeated (without modifying any
+slots), and the residuals between actual arrival and median forecast, $e=A_j-m_j$, are recorded. Residuals are
+grouped by route $v$ and by $h$, the number of points between the vehicle and point $j$ ($h=1,2,3,\geq 4$). The
+calibrated slot end is given by
 \begin{equation}
 a'_j+W=m_j+\hat Q_{v,h},\qquad \hat Q_{v,h}=Q_{0.9}\{e:\ \text{route } v,\ \text{bucket } h\},
 \label{eq:conformal}
 \end{equation}
-and groups with fewer than 30 residuals use the ward-wide value. Offsets are per route because, in preliminary tests, a single ward-wide offset reached 90\% on average but
-widened the neighbourhood gap. A new slot is announced only if it opens at least 30 minutes after 08:00, so residents get notice; slots
-may move earlier or later. Routes do not change.
+and groups with fewer than 30 residuals use the ward-wide value of $\hat Q_{v,h}$. Offsets are specific to routes
+because, in preliminary tests, a single ward-wide offset achieved 90\% on average but widened the neighbourhood gap.
+A new slot is issued only if it opens at least 30 minutes after 08:00, so that residents are informed in time.
+Reissued slots can move earlier or later. Routes remain unchanged.
 
 \begin{algorithm}[t]
 \caption{08:00 slot update of Model C (one day)}

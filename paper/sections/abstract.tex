@@ -1,22 +1,27 @@
 \begin{abstract}
-Door-to-door waste collection is a daily public service whose timing residents cannot plan around. In Bengaluru,
-none of the 5,150 auto tippers that collect household waste was GPS-tracked in mid-2026, and complaints of
-irregular collection times recur. We ask what happens if the city publishes a 60-minute collection slot for every
-street: how reliably, and how equally across neighbourhoods, can that promise be kept when start times, service
-times and traffic vary from day to day? We compare three planning models: (A) current practice, with
-distance-first routes and slots read from a deterministic timetable; (B) a reliability-aware static plan, with
-workload-balanced routes and equal-reliability slots that end at the 90th percentile of simulated arrival; and
-(C) Model B plus one slot re-announcement at 08:00, using a forecast calibrated by split conformal prediction.
-All plans are tested by Monte Carlo replay of held-out days on a real two-ward case (OpenStreetMap network,
-Census 2011 population) and on 30 synthetic wards calibrated on municipal ward microplans. Model A keeps the
-promise on 61\% of visits. Model B keeps it on 90.6\% and cuts the gap between the best- and worst-served
-neighbourhood from 0.144 to 0.049, at a cost of 0.7~km of extra driving per ward and slots about 6.5~min later
-than the typical arrival. Model C adds a further 0.7 points; without calibration the same update would lose 4.7 points. An
-expected-value timetable is competitive only when variability is low or slots are wide. We translate the results
-into recommendations for publishing collection times.
+Door-to-door waste collection is a key city service, and households cannot easily plan around it. Even in
+Bengaluru, none of the 5150 small collection vehicles (called auto-tippers) used for collecting household waste had
+GPS fitted to track their movements (mid-2026). People still report dissatisfaction with the variable times at which
+waste is picked up. Suppose that a city does establish a 60 minute period within which waste will be collected from
+each street. How effectively (and fairly) can it then uphold that promise, given that vehicle start times, service
+times and road traffic vary from day to day? We consider three approaches to establishing a schedule. Approach (A)
+continues current practice (distance-based vehicle routes and times obtained from a static timetable). Approach (B)
+establishes a fixed schedule that equalises workloads across vehicles. Each slot ends at the 90th percentile of
+simulated collection times, so every point has the same target reliability. Approach (C) is similar to approach
+(B) but adds a further (second) notification of time windows at 08:00, based on a forecast which has been
+`calibrated' using a method called `split conformal prediction'. All approaches are tested by re-processing (in a
+Monte Carlo style) days not used in developing schedules -- for both a real (two ward) case study (using
+OpenStreetMap and Census 2011 data to define wards and populations) and for 30 artificially created wards (modelled
+on actual city ward micro-plans). Approach (A) successfully upholds its promise for 61\% of waste collections.
+Approach (B) boosts this figure to 90.6\%. It also equalises service provision (between most and least well served
+areas), reducing the difference from 0.144 to 0.049. Vehicle distance increases by 0.7~km/ward and time windows are
+published \textasciitilde6.5~min later than the typical collection time. Approach (C) further boosts performance by
+0.7 points. Without calibration, a second notification would decrease performance by 4.7 points. Only with
+restricted variability and/or larger time windows is a pre-set schedule competitive. We provide advice on how
+cities can publish waste collection times.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Vehicle routing, stochastic travel and service times, time window assignment, municipal solid waste, service
-equity, Monte Carlo simulation, conformal prediction.
+Vehicle routing, uncertain service and travel times, time windows, municipal solid waste, service equality,
+Monte Carlo, conformal prediction.
 \end{IEEEkeywords}
